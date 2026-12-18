@@ -1750,7 +1750,9 @@ export default function App() {
                 </div>
                 <div className="protocol-info">
                   <h3>Reg Fee</h3>
-                  <p>Registration fee is ₹400 per participant for all events.</p>
+                  <p>1. Registration fee is ₹400 per participant for all events.</p>
+                  <p>2. On-spot registration costs ₹450 per participant. On-spot registration closes by 10:00 AM.</p>
+                  <p>3. Participants must report by 9:00 AM and proceed to Shri PRR Hall on the third floor.</p>
                 </div>
               </div>
 
@@ -1788,35 +1790,6 @@ export default function App() {
                 <div className="protocol-scan-line"></div>
                 <div className="protocol-header">
                   <span>PRO-05</span>
-                  <span>STATUS: URGENT</span>
-                </div>
-                <div className="protocol-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </div>
-                <div className="protocol-info">
-                  <h3>On-Spot</h3>
-                  <p>On-spot registration costs ₹450 per participant.</p>
-                </div>
-              </div>
-              <div className="protocol-card">
-                <div className="protocol-scan-line"></div>
-                <div className="protocol-header">
-                  <span>PRO-06</span>
-                  <span>STATUS: REPORTING</span>
-                </div>
-                <div className="protocol-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"/><circle cx="12" cy="11" r="3"/></svg>
-                </div>
-                <div className="protocol-info">
-                  <h3>Assembly</h3>
-                  <p>Participants must report by 9:00 AM and proceed to Shri PRR Hall on the third floor.</p>
-                </div>
-              </div>
-
-              <div className="protocol-card">
-                <div className="protocol-scan-line"></div>
-                <div className="protocol-header">
-                  <span>PRO-07</span>
                   <span>STATUS: REWARDED</span>
                 </div>
                 <div className="protocol-icon">
@@ -1825,20 +1798,6 @@ export default function App() {
                 <div className="protocol-info">
                   <h3>Cash Prize</h3>
                   <p>Cash prizes are provided only for Paper Presentation and Project Expo.</p>
-                </div>
-              </div>
-              <div className="protocol-card">
-                <div className="protocol-scan-line"></div>
-                <div className="protocol-header">
-                  <span>PRO-08</span>
-                  <span>STATUS: OPTIONAL</span>
-                </div>
-                <div className="protocol-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
-                </div>
-                <div className="protocol-info">
-                  <h3>Accommodation</h3>
-                  <p>Teams can indicate during registration whether accommodation is required.</p>
                 </div>
               </div>
             </div>
@@ -1863,7 +1822,7 @@ export default function App() {
               <div className="stat-corner-bl"></div>
               <div className="stat-corner-br"></div>
               <div className="stat-icon">🏆</div>
-              <div className="stat-value">5,000</div>
+              <div className="stat-value">₹24,000</div>
               <div className="stat-label">Exciting Cash Prizes</div>
             </div>
             <div className="stat-card">
@@ -1875,7 +1834,7 @@ export default function App() {
               <div className="stat-corner-bl"></div>
               <div className="stat-corner-br"></div>
               <div className="stat-icon">🎯</div>
-              <div className="stat-value">8</div>
+              <div className="stat-value">7</div>
               <div className="stat-label">Total Tracks</div>
             </div>
           </div>

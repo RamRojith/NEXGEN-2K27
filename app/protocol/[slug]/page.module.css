@@ -474,6 +474,7 @@
 }
 
 .ruleColumns,
+.ruleGrid,
 .coordinatorColumns,
 .infoColumns {
   display: grid;
@@ -547,6 +548,102 @@
   color: var(--text-main);
   font-size: 0.98rem;
   line-height: 1.7;
+}
+
+/* Structured rules: titled sections, rule headings and detail lines */
+.ruleSections {
+  display: grid;
+  gap: 26px;
+}
+
+.ruleSection {
+  display: grid;
+  gap: 14px;
+}
+
+.ruleSectionTitle {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--secondary-rgb), 0.12);
+  color: var(--neon-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ruleGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.ruleBody {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ruleTitle {
+  margin: 0;
+  color: #9defff;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ruleDetails {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(var(--secondary-rgb), 0.12);
+  display: grid;
+  gap: 8px;
+}
+
+.ruleDetail {
+  display: grid;
+  gap: 2px;
+}
+
+.ruleDetailLabel,
+.ruleSummaryLabel {
+  color: var(--neon-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ruleDetailValue {
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ruleSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--secondary-rgb), 0.3);
+  border-radius: 18px;
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.ruleSummaryValue {
+  color: var(--text-main);
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .coordinatorGroup {
@@ -715,6 +812,7 @@
   }
 
   .ruleColumns,
+  .ruleGrid,
   .coordinatorColumns,
   .infoColumns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -780,6 +878,7 @@
   }
 
   .ruleColumns,
+  .ruleGrid,
   .coordinatorColumns,
   .infoColumns {
     grid-template-columns: 1fr;

@@ -6,6 +6,21 @@ export interface EventCoordinator {
   contact: string;
 }
 
+/** A rule with its own heading, optional description and "Label: value" detail lines. */
+export interface ProtocolRuleEntry {
+  title: string;
+  description?: string;
+  details?: string[];
+}
+
+export type ProtocolRule = string | ProtocolRuleEntry;
+
+/** A titled group of rules, e.g. "Event Rounds" or "Rules and Regulations". */
+export interface ProtocolRuleSection {
+  title: string;
+  rules: ProtocolRule[];
+}
+
 export interface EventProtocol {
   slug: string;
   title: string;
@@ -16,7 +31,11 @@ export interface EventProtocol {
   teamSize: string;
   format: string;
   image: string;
-  rules: string[];
+  rules: ProtocolRule[];
+  /** Optional titled rule groups, shown after `rules`. */
+  ruleSections?: ProtocolRuleSection[];
+  /** Optional highlighted line at the end of the rules, e.g. total duration. */
+  ruleSummary?: { label: string; value: string };
   studentCoordinators: EventCoordinator[];
   staffCoordinators: EventCoordinator[];
 }
@@ -163,24 +182,50 @@ export const eventProtocols: EventProtocol[] = [
     slug: 'duo-leveling',
     title: 'GLITCH HUNTERS',
     category: 'Technical',
-    tagline: 'Clear dungeon-style coding levels through alternating hunters, hint passing, and strategic coordination.',
+    tagline: 'Think. Code. Debug.',
     about:
-      'Duo Leveling is a team coding event for 2 to 4 members inspired by dungeon progression gameplay. Teams advance through interconnected levels by alternating between Hunter A and Hunter B, passing only earned hints, unlocking a Hunter Gate for discussion, and finishing with a final Monarch Challenge.',
+      'Glitch Hunter is a three-round technical competition designed to test participants’ programming knowledge, problem-solving skills and debugging abilities.',
     venue: 'Python Lab',
     teamSize: '2 or 4 participants',
-    format: '7-Level Alternating Coding Challenge',
+    format: 'Code Quiz + Coding Challenge + Ultimate Glitch Hunter',
     image: '/flyers/duo-leveling.png',
-    rules: [
-      'Each team must include a minimum of 2 and a maximum of 4 members.',
-      'The event consists of 7 levels, and each level contains a coding challenge.',
-      'Hunter A begins by solving the Level 1 problem.',
-      'After solving a level, the active hunter receives a hint for the next level and may pass only that hint to the teammate.',
-      'Hunter B uses the received hint to solve Level 2, then passes the next earned hint back to Hunter A, and this alternating process continues until Level 7.',
-      'Hunter A and Hunter B cannot communicate freely during the event and may only share the hint obtained after solving their assigned problem.',
-      'To unlock discussion between teammates, the team must clear a Hunter Gate challenge provided by the system.',
-      'The final dungeon is the Monarch Challenge, where teams must analyze and repair a complex broken algorithm into a correct and optimized working solution.',
-      'Allowed programming languages are Python, Java, C, and C++.',
+    rules: [],
+    ruleSections: [
+      {
+        title: 'Event Rounds',
+        rules: [
+          {
+            title: 'Round 1 – Code Quiz',
+            description:
+              'An online MCQ-based quiz covering programming concepts, logical reasoning, output prediction and error identification.',
+            details: ['Platform: pulse.ramcoad.com', 'Duration: 20 Minutes', 'Qualification: Top 20 Teams'],
+          },
+          {
+            title: 'Round 2 – Coding Challenge',
+            description:
+              'Participants must solve three coding problems of varying difficulty using C, C++, Java or Python.',
+            details: ['Duration: 40 Minutes', 'Qualification: Top 10 Teams'],
+          },
+          {
+            title: 'Round 3 – Ultimate Glitch Hunter',
+            description:
+              'Participants will be given three programs containing intentional errors. Teams must identify and fix the bugs correctly within the shortest possible time.',
+            details: ['Duration: 30 Minutes', 'Winners: Top 3 Teams'],
+          },
+        ],
+      },
+      {
+        title: 'Rules and Regulations',
+        rules: [
+          'Participants must complete each round within the allotted time.',
+          'The use of AI tools and external assistance is strictly prohibited.',
+          'Plagiarism or malpractice will result in immediate disqualification.',
+          'Teams will be ranked based on accuracy and completion time.',
+          'The judges’ decision will be final.',
+        ],
+      },
     ],
+    ruleSummary: { label: 'Total Duration', value: '90 Minutes' },
     studentCoordinators: [
       {
         name: 'Mathan Kumar. M',
@@ -228,17 +273,28 @@ export const eventProtocols: EventProtocol[] = [
     format: 'Clue-Based Team Hunt',
     image: '/flyers/treasure-hunt.png',
     rules: [
-      'Each team should have 2 to 4 members.',
-      'Only one team leader should communicate with the organizers.',
-      'Teams must stay together during the hunt.',
-      'Each team will receive the first clue at the starting point.',
-      'Teams must solve the clue to find the next location.',
-      'At each location, teams will receive the next clue from the volunteer or the hidden spot.',
-      'Teams must not skip clues or locations.',
-      'Mobile phones or internet searching is not allowed unless the organizers specifically allow it.',
-      'Teams should not damage any property while searching.',
-      'No running in restricted areas or disturbing other classes or staff is allowed.',
-      'If a clue is missing, the team must inform the event coordinator immediately.',
+      {
+        title: 'UNLOCK THE FIRST CLUE',
+        description: 'Receive your first mysterious clue. Decode it carefully to discover your starting destination.',
+      },
+      {
+        title: 'REACH & CHALLENGE',
+        description: 'Make your way to the destination, where an exciting mini-task awaits you.',
+      },
+      {
+        title: 'COMPLETE & PROGRESS',
+        description: 'Successfully complete the assigned task to earn your next clue, leading you to a new destination.',
+      },
+      {
+        title: 'FACE NEW MYSTERIES',
+        description:
+          'Every destination brings a different challenge. Complete the mini-tasks and unlock clues to continue your journey.',
+      },
+      {
+        title: 'THE FINAL REVELATION',
+        description:
+          'Follow the final clue to reach the ultimate destination. Complete the journey and prove your mystery-solving skills!',
+      },
     ],
     studentCoordinators: [
       {

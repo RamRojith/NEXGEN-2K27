@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import type { EventCoordinator, EventProtocol } from '@/lib/event-protocols';
+import type { EventCoordinator, EventProtocol, ProtocolRule } from '@/lib/event-protocols';
 import { eventProtocols, getEventProtocol } from '@/lib/event-protocols';
 
 import BrochurePreview from './BrochurePreview';
@@ -71,6 +71,13 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     notFound();
   }
 
+  const ruleSections = [
+    ...(protocol.rules.length > 0 ? [{ title: '', rules: protocol.rules }] : []),
+    ...(protocol.ruleSections ?? []),
+  ];
+  // Events whose rules are all plain sentences keep the original three-column layout.
+  const usesPlainRuleLayout =
+    !protocol.ruleSections && !protocol.ruleSummary && protocol.rules.every((rule) => typeof rule === 'string');
   const ruleGroups = splitIntoBalancedGroups(protocol.rules, 3);
   const coordinatorEntries = [...protocol.studentCoordinators, ...protocol.staffCoordinators].filter(
     (coordinator) => coordinator.name.trim().length > 0
@@ -178,28 +185,52 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   title="Rules of the Event"
                   subtitle="Read the event instructions carefully before participating."
                 >
-                  <div className={styles.ruleColumns}>
-                    {ruleGroups.map((rules, groupIndex) => {
-                      const startIndex = ruleGroups
-                        .slice(0, groupIndex)
-                        .reduce((count, currentGroup) => count + currentGroup.length, 0);
+                  {usesPlainRuleLayout ? (
+                    <div className={styles.ruleColumns}>
+                      {ruleGroups.map((rules, groupIndex) => {
+                        const startIndex = ruleGroups
+                          .slice(0, groupIndex)
+                          .reduce((count, currentGroup) => count + currentGroup.length, 0);
 
-                      return (
-                        <div key={`rule-column-${groupIndex}`} className={styles.ruleColumn}>
-                          <ol className={styles.ruleList}>
-                            {rules.map((rule, index) => (
-                              <li key={`PRO-01-${rule}`} className={styles.ruleItem}>
-                                <span className={styles.ruleIndex}>
-                                  {String(startIndex + index + 1).padStart(2, "0")}
-                                </span>
-                                <p className={styles.ruleText}>{rule}</p>
+                        return (
+                          <div key={`rule-column-${groupIndex}`} className={styles.ruleColumn}>
+                            <ol className={styles.ruleList}>
+                              {rules.map((rule, index) => (
+                                <li key={`PRO-01-${startIndex + index}`} className={styles.ruleItem}>
+                                  <span className={styles.ruleIndex}>
+                                    {String(startIndex + index + 1).padStart(2, "0")}
+                                  </span>
+                                  <RuleContent rule={rule} />
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className={styles.ruleSections}>
+                      {ruleSections.map((section, sectionIndex) => (
+                        <div key={`rule-section-${sectionIndex}`} className={styles.ruleSection}>
+                          {section.title ? <h3 className={styles.ruleSectionTitle}>{section.title}</h3> : null}
+                          <ol className={styles.ruleGrid}>
+                            {section.rules.map((rule, index) => (
+                              <li key={`rule-${sectionIndex}-${index}`} className={styles.ruleItem}>
+                                <span className={styles.ruleIndex}>{String(index + 1).padStart(2, "0")}</span>
+                                <RuleContent rule={rule} />
                               </li>
                             ))}
                           </ol>
                         </div>
-                      );
-                    })}
-                  </div>
+                      ))}
+                      {protocol.ruleSummary ? (
+                        <div className={styles.ruleSummary}>
+                          <span className={styles.ruleSummaryLabel}>{protocol.ruleSummary.label}</span>
+                          <span className={styles.ruleSummaryValue}>{protocol.ruleSummary.value}</span>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
                 </ProtocolSurfaceCard>
 
                 <ProtocolSurfaceCard
@@ -388,6 +419,35 @@ function AboutIcon() {
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
     </svg>
+  );
+}
+
+function RuleContent({ rule }: { rule: ProtocolRule }) {
+  if (typeof rule === 'string') {
+    return <p className={styles.ruleText}>{rule}</p>;
+  }
+
+  return (
+    <div className={styles.ruleBody}>
+      <p className={styles.ruleTitle}>{rule.title}</p>
+      {rule.description ? <p className={styles.ruleText}>{rule.description}</p> : null}
+      {rule.details && rule.details.length > 0 ? (
+        <ul className={styles.ruleDetails}>
+          {rule.details.map((detail) => {
+            const separatorIndex = detail.indexOf(':');
+            const label = separatorIndex > 0 ? detail.slice(0, separatorIndex) : '';
+            const value = separatorIndex > 0 ? detail.slice(separatorIndex + 1).trim() : detail;
+
+            return (
+              <li key={detail} className={styles.ruleDetail}>
+                {label ? <span className={styles.ruleDetailLabel}>{label}</span> : null}
+                <span className={styles.ruleDetailValue}>{value}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
