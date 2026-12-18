@@ -54,7 +54,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'MECH Seminar Hall',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'PPT Presentation + Q&A',
-    image: '/flyers/paper-presentation.png',
+    image: '/posters/HackXpress.jpg',
     rules: [],
     ruleSections: [
       {
@@ -136,7 +136,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'GEN AI Lab',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'PPT Presentation + Prototype Demo',
-    image: '/flyers/project-expo.png',
+    image: '/posters/project-expo.jpg',
     rules: [
       {
         title: 'Project Eligibility',
@@ -218,7 +218,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'Python Lab',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Code Quiz + Coding Challenge + Ultimate Glitch Hunter',
-    image: '/flyers/duo-leveling.png',
+    image: '/posters/Glitch%20Hunters.jpg',
     rules: [],
     ruleSections: [
       {
@@ -276,7 +276,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'RIT Campus',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Clue-Based Team Hunt',
-    image: '/flyers/treasure-hunt.png',
+    image: '/posters/Mystique.jpg',
     rules: [
       {
         title: 'UNLOCK THE FIRST CLUE',
@@ -346,7 +346,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'C3L03,C3L04',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: '4 Rounds + Weird Food Challenge',
-    image: '/flyers/food-frenzy.png',
+    image: '/posters/PixelBlend.jpg',
     rules: [
       'Two teams will be selected randomly for the challenge.',
       'Each team must choose a team leader.',
@@ -406,7 +406,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'Gen AI Lab',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online Eliminator Matches',
-    image: '/flyers/cursed-crown.png',
+    image: '/posters/Frame%20Flix.jpg',
     rules: [
       'Participation is team-based Individualy.',
       'Mode of play is online.',
@@ -462,7 +462,7 @@ export const eventProtocols: EventProtocol[] = [
     venue: 'EEE Seminar Hall',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online IPL Quiz + Player Auction ',
-    image: '/flyers/auction-arena.png',
+    image: '/posters/Fun%20Frenzy.jpg',
     rules: [
       'Each team must consist of 2 to 4 members, and the event will be conducted online.',
       'Round 1 is an online IPL quiz with 20 questions based only on IPL seasons from 2008 onward.',

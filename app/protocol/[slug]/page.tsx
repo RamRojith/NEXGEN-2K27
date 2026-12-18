@@ -447,7 +447,7 @@ function resolveBrochureImage(protocol: EventProtocol) {
 
 function normalizeImageSrc(src: string) {
   const value = src.trim();
-  if (!value) return '/images/events/pp.png';
+  if (!value) return '/posters/HackXpress.jpg';
   if (value.startsWith('/')) return value;
   if (/^https?:\/\//i.test(value)) return value;
 

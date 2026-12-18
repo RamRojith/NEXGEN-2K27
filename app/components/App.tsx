@@ -1254,8 +1254,10 @@ export default function App() {
           min-height: 300px;
           border-radius: 20px;
           overflow: hidden;
-          background-size: cover;
+          background-size: contain;
           background-position: center;
+          background-repeat: no-repeat;
+          background-color: #020817;
           border: 1px solid rgba(var(--secondary-rgb), 0.2);
           transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
           cursor: pointer;
@@ -1882,7 +1884,7 @@ export default function App() {
             <div className="events-grid font-mono">
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/pp.png)' }}
+                style={{ backgroundImage: 'url(/posters/HackXpress.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">HACKXPRESS</h3>
@@ -1894,7 +1896,7 @@ export default function App() {
               </div>
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/expo.png)' }}
+                style={{ backgroundImage: 'url(/posters/project-expo.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">PROJECT EXPO</h3>
@@ -1906,7 +1908,7 @@ export default function App() {
               </div>
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/problem.png)' }}
+                style={{ backgroundImage: 'url(/posters/Glitch%20Hunters.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">GLITCH HUNTERS</h3>
@@ -1929,7 +1931,7 @@ export default function App() {
             <div className="events-grid font-mono">
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/treasure.png)' }}
+                style={{ backgroundImage: 'url(/posters/Mystique.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">MYSTIQUE</h3>
@@ -1941,7 +1943,7 @@ export default function App() {
               </div>
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/food.png)' }}
+                style={{ backgroundImage: 'url(/posters/PixelBlend.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">PIXEL BLEND</h3>
@@ -1953,7 +1955,7 @@ export default function App() {
               </div>
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/chess.png)' }}
+                style={{ backgroundImage: 'url(/posters/Frame%20Flix.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">FRAME FLIX</h3>
@@ -1965,7 +1967,7 @@ export default function App() {
               </div>
               <div
                 className="event-static-card"
-                style={{ backgroundImage: 'url(/images/events/auction.png)' }}
+                style={{ backgroundImage: 'url(/posters/Fun%20Frenzy.jpg)' }}
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">FUN FRENZY</h3>
