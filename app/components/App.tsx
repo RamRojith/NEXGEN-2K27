@@ -1728,14 +1728,17 @@ export default function App() {
                 <div className="protocol-scan-line"></div>
                 <div className="protocol-header">
                   <span>PRO-01</span>
-                  <span>STATUS: CONSTANT</span>
+                  <span>STATUS: PRE-PAID</span>
                 </div>
                 <div className="protocol-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 </div>
                 <div className="protocol-info">
-                  <h3>Team Size</h3>
-                  <p>Each participating team must include a minimum of 1 and a maximum of 4 members.</p>
+                  <h3>Registration Fee</h3>
+                  <p>1. Registration fee is ₹400 per participant for all events.</p>
+                  <p>2. On-spot registration costs ₹450 per participant.</p>
+                  <p>3. Reporting Time: 9:00 AM</p>
+                  <p>4. Venue: Shri PRR Hall [Third Floor]</p>
                 </div>
               </div>
 
@@ -1743,16 +1746,14 @@ export default function App() {
                 <div className="protocol-scan-line"></div>
                 <div className="protocol-header">
                   <span>PRO-02</span>
-                  <span>STATUS: PRE-PAID</span>
+                  <span>STATUS: CONSTANT</span>
                 </div>
                 <div className="protocol-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
                 <div className="protocol-info">
-                  <h3>Reg Fee</h3>
-                  <p>1. Registration fee is ₹400 per participant for all events.</p>
-                  <p>2. On-spot registration costs ₹450 per participant. On-spot registration closes by 10:00 AM.</p>
-                  <p>3. Participants must report by 9:00 AM and proceed to Shri PRR Hall on the third floor.</p>
+                  <h3>Team Size</h3>
+                  <p>2–4 Members (Minimum 2, Maximum 4)</p>
                 </div>
               </div>
 
@@ -1767,7 +1768,8 @@ export default function App() {
                 </div>
                 <div className="protocol-info">
                   <h3>Event Choice</h3>
-                  <p>All events are optional. Teams may choose events based on their interest.</p>
+                  <p>Participants must select 1 Technical Event and 1 Non-Technical Event.</p>
+                  <p>Selecting 2 Technical Events is not allowed.</p>
                 </div>
               </div>
 
@@ -1797,7 +1799,22 @@ export default function App() {
                 </div>
                 <div className="protocol-info">
                   <h3>Cash Prize</h3>
-                  <p>Cash prizes are provided only for Paper Presentation and Project Expo.</p>
+                  <p>Cash prizes are provided only for Technical Events.</p>
+                </div>
+              </div>
+
+              <div className="protocol-card">
+                <div className="protocol-scan-line"></div>
+                <div className="protocol-header">
+                  <span>PRO-06</span>
+                  <span>STATUS: MANDATORY</span>
+                </div>
+                <div className="protocol-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                </div>
+                <div className="protocol-info">
+                  <h3>Tech Essentials</h3>
+                  <p>Students must bring their own laptops for the event.</p>
                 </div>
               </div>
             </div>
@@ -1822,8 +1839,8 @@ export default function App() {
               <div className="stat-corner-bl"></div>
               <div className="stat-corner-br"></div>
               <div className="stat-icon">🏆</div>
-              <div className="stat-value">₹24,000</div>
-              <div className="stat-label">Exciting Cash Prizes</div>
+              <div className="stat-value">₹8,000</div>
+              <div className="stat-label">Exciting Cash Prizes – Per Technical Event</div>
             </div>
             <div className="stat-card">
               <div className="stat-grid-pattern"></div>
@@ -1969,18 +1986,16 @@ export default function App() {
         <div className="page-footer-shell">
           <div className="footer-leadership">
             <div className="footer-leadership-card">
-              
-              <div className="footer-leadership-name">Dr. S. Rajakarunakaran B.E., M.E., Ph.D.</div>
-              <div className="footer-leadership-role">Principal</div>
-            </div>
-            <div className="footer-leadership-card">
-
               <div className="footer-leadership-name">Dr.L.Ganesan B.E., M.E., Ph.D.</div>
               <div className="footer-leadership-role">Director</div>
             </div>
             <div className="footer-leadership-card">
+              <div className="footer-leadership-name">Dr. S. Rajakarunakaran B.E., M.E., Ph.D.</div>
+              <div className="footer-leadership-role">Principal</div>
+            </div>
+            <div className="footer-leadership-card">
               <div className="footer-leadership-name">Dr. M. Kaliappan B.E., M.E., Ph.D.</div>
-              <div className="footer-leadership-role">Head Of Department</div>
+              <div className="footer-leadership-role">Prof. &amp; Head Of Department, TPO</div>
             </div>
             <div className="footer-leadership-card">
               <div className="footer-leadership-name">Dr. K. Maharajan B.E., M.E., Ph.D.</div>
@@ -2017,7 +2032,7 @@ export default function App() {
             </div>
 
             <div className="footer-column">
-              <div className="footer-column-title">Staff Co-ordinator</div>
+              <div className="footer-column-title">Faculty Co-ordinators</div>
               <div className="footer-column-list">
                 <div className="footer-list-item">
                   Dr. S. Selva Birunda
@@ -2039,7 +2054,7 @@ export default function App() {
             </div>
 
             <div className="footer-column">
-              <div className="footer-column-title">Student Co-ordinator</div>
+              <div className="footer-column-title">Student Co-ordinators</div>
               <div className="footer-column-list">
                 <div className="footer-list-item">
                   Dhipash Hari Dev. M
@@ -2290,7 +2305,8 @@ const NON_TECHNICAL_GROUP_A_OPTIONS = ['Treasure Hunt', 'Auction Arena'];
 const NON_TECHNICAL_GROUP_B_OPTIONS = ['Food Frenzy', 'Cursed Crown'];
 const CLOSED_NON_TECHNICAL_GROUP_B_OPTIONS = ['Food Frenzy'];
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
-const MIN_TEAM_MEMBERS = 1;
+const LEAD_MEMBER_COUNT = 1; // Member 1 is always present
+const MIN_TEAM_MEMBERS = 2;
 const MAX_TEAM_MEMBERS = 4;
 const REGISTRATION_FEE_PER_MEMBER = 400;
 
@@ -2380,7 +2396,7 @@ function RegistrationModal({ onClose }: ModalProps) {
     formData.member_4_phone,
   ].every((value) => value.trim().length > 0);
   const previewTeamMemberCount =
-    MIN_TEAM_MEMBERS + (member2PreviewProvided ? 1 : 0) + (member3PreviewProvided ? 1 : 0) + (member4PreviewProvided ? 1 : 0);
+    LEAD_MEMBER_COUNT + (member2PreviewProvided ? 1 : 0) + (member3PreviewProvided ? 1 : 0) + (member4PreviewProvided ? 1 : 0);
   const paymentRequired = !formData.is_ramco_team;
   const effectiveFeePerMember = paymentRequired ? REGISTRATION_FEE_PER_MEMBER : 0;
   const previewTotalPayable = previewTeamMemberCount * effectiveFeePerMember;
@@ -2468,30 +2484,25 @@ function RegistrationModal({ onClose }: ModalProps) {
       setStatus({ loading: false, message: 'ERR: Add Member 3 before Member 4.', type: 'error' });
       return;
     }
-    const teamMemberCount = MIN_TEAM_MEMBERS + (member2Provided ? 1 : 0) + (member3Provided ? 1 : 0) + (member4Provided ? 1 : 0);
+    const teamMemberCount = LEAD_MEMBER_COUNT + (member2Provided ? 1 : 0) + (member3Provided ? 1 : 0) + (member4Provided ? 1 : 0);
     if (teamMemberCount < MIN_TEAM_MEMBERS || teamMemberCount > MAX_TEAM_MEMBERS) {
-      setStatus({ loading: false, message: 'ERR: Team size must be between 1 and 4 members.', type: 'error' });
+      setStatus({ loading: false, message: 'ERR: Team size must be between 2 and 4 members.', type: 'error' });
       return;
     }
-    if (selectedTechCoreA.length > 1 || selectedTechCoreB.length > 1 || formData.technical_event.length > 2) {
+    if (formData.technical_event.length !== 1) {
       setStatus({
         loading: false,
-        message: 'ERR: Technical events are optional. You can choose up to 1 event from Core A and up to 1 event from Core B.',
+        message: formData.technical_event.length > 1
+          ? 'ERR: Selecting 2 Technical Events is not allowed. Select exactly 1 Technical Event.'
+          : 'ERR: Select 1 Technical Event and 1 Non-Technical Event.',
         type: 'error',
       });
       return;
     }
-    if (
-      formData.non_technical_event.length > 0 &&
-      (
-        selectedNonTechGroupA.length > 1 ||
-        selectedNonTechGroupB.length > 1 ||
-        formData.non_technical_event.length > 2
-      )
-    ) {
+    if (formData.non_technical_event.length !== 1) {
       setStatus({
         loading: false,
-        message: 'ERR: Non-technical events are optional. You can choose at most 1 event from Core A and at most 1 event from Core B.',
+        message: 'ERR: Select 1 Technical Event and 1 Non-Technical Event.',
         type: 'error',
       });
       return;
@@ -2647,7 +2658,7 @@ function RegistrationModal({ onClose }: ModalProps) {
           <form onSubmit={submit} className="font-mono">
             <div className="form-section">
               <div className="form-section-title">TEAM_PROFILE</div>
-              <p className="helper-copy">{'// TEAM_SIZE_RULE: MINIMUM 1 MEMBER, MAXIMUM 4 MEMBERS PER TEAM. NODE 01 IS MANDATORY; NODES 02 TO 04 ARE OPTIONAL.'}</p>
+              <p className="helper-copy">{'// TEAM_SIZE_RULE: MINIMUM 2 MEMBERS, MAXIMUM 4 MEMBERS PER TEAM. NODES 01 AND 02 ARE MANDATORY; NODES 03 AND 04 ARE OPTIONAL.'}</p>
               <div className="form-grid">
                 <div className="form-group">
                   <label>TEAM_NAME_ID *</label>
@@ -2710,13 +2721,13 @@ function RegistrationModal({ onClose }: ModalProps) {
             </div>
 
             <div className="form-section">
-              <div className="form-section-title">NODE_02_OPERATIVE (OPTIONAL)</div>
-              <p className="helper-copy">{'// OPTIONAL_MEMBER_RULE: IF YOU ADD NODE 02, ALL FIELDS BELOW BECOME REQUIRED. NODE 03 REQUIRES NODE 02.'}</p>
+              <div className="form-section-title">NODE_02_OPERATIVE</div>
+              <p className="helper-copy">{'// REQUIRED_MEMBER_RULE: ALL FIELDS BELOW ARE REQUIRED. NODE 03 REQUIRES NODE 02.'}</p>
               <div className="form-grid">
-                <div className="form-group"><label>FULL_NAME</label><input type="text" className="form-control" name="member_2_name" placeholder="Jane Doe" value={formData.member_2_name} onChange={handleChange} /></div>
-                <div className="form-group"><label>COLLEGE_ID</label><input type="text" className="form-control" name="member_2_college_id" placeholder="ID_9902" value={formData.member_2_college_id} onChange={handleChange} /></div>
-                <div className="form-group"><label>EMAIL_ADDRESS</label><input type="email" className="form-control" name="member_2_email" placeholder="operative@mail.com" value={formData.member_2_email} onChange={handleChange} /></div>
-                <div className="form-group"><label>CONTACT_LINE</label><input type="tel" className="form-control" name="member_2_phone" placeholder="+91 XXXX..." value={formData.member_2_phone} onChange={handleChange} /></div>
+                <div className="form-group"><label>FULL_NAME *</label><input type="text" className="form-control" name="member_2_name" placeholder="Jane Doe" value={formData.member_2_name} onChange={handleChange} required /></div>
+                <div className="form-group"><label>COLLEGE_ID *</label><input type="text" className="form-control" name="member_2_college_id" placeholder="ID_9902" value={formData.member_2_college_id} onChange={handleChange} required /></div>
+                <div className="form-group"><label>EMAIL_ADDRESS *</label><input type="email" className="form-control" name="member_2_email" placeholder="operative@mail.com" value={formData.member_2_email} onChange={handleChange} required /></div>
+                <div className="form-group"><label>CONTACT_LINE *</label><input type="tel" className="form-control" name="member_2_phone" placeholder="+91 XXXX..." value={formData.member_2_phone} onChange={handleChange} required /></div>
               </div>
             </div>
 
@@ -2744,8 +2755,8 @@ function RegistrationModal({ onClose }: ModalProps) {
 
             <div className="form-section">
               <div className="form-section-title">EVENT_PROTOCOLS</div>
-              <p className="helper-copy">{'// SYSTEM_REQUIREMENT: TECHNICAL AND NON-TECHNICAL EVENTS ARE OPTIONAL.'}</p>
-              <p className="helper-copy">{'// PAYMENT_RULE: REGISTRATION FEE APPLIES TO ALL EVENTS. CASH PRIZES ARE PROVIDED ONLY FOR PAPER PRESENTATION AND PROJECT EXPO.'}</p>
+              <p className="helper-copy">{'// EVENT_SELECTION_RULE: SELECT 1 TECHNICAL EVENT AND 1 NON-TECHNICAL EVENT. SELECTING 2 TECHNICAL EVENTS IS NOT ALLOWED.'}</p>
+              <p className="helper-copy">{'// PAYMENT_RULE: REGISTRATION FEE APPLIES TO ALL EVENTS. CASH PRIZES ARE PROVIDED ONLY FOR TECHNICAL EVENTS.'}</p>
 
               {/* Technical Events — checkboxes */}
               <label className="selection-group-label tech">TECHNICAL_CORE_A (choose up to 1)</label>
@@ -2802,9 +2813,9 @@ function RegistrationModal({ onClose }: ModalProps) {
                   );
                 })}
               </div>
-              {(selectedTechCoreA.length > 1 || selectedTechCoreB.length > 1 || formData.technical_event.length > 2) && (
+              {formData.technical_event.length > 1 && (
                 <p style={{ color: '#ff4d4d', fontSize: '0.75rem', marginBottom: '16px' }}>
-                  Technical events are optional. You can choose up to 1 from Core A and up to 1 from Core B.
+                  Selecting 2 Technical Events is not allowed. Choose only 1 Technical Event.
                 </p>
               )}
 
@@ -2908,9 +2919,9 @@ function RegistrationModal({ onClose }: ModalProps) {
                     <p className="payment-fee">ENTRY_FEE: Rs. {REGISTRATION_FEE_PER_MEMBER} per member</p>
                     <p className="payment-note">
                       Current payable: Rs. {previewTotalPayable} for {previewTeamMemberCount} member(s). <br />
-                      Standard team registration supports 1 to 4 members. <br />
-                      Total payable range: Rs. 400 to Rs. 1600 per team. <br />
-                      Cash prizes are provided only for Paper Presentation and Project Expo. <br />
+                      Standard team registration supports 2 to 4 members. <br />
+                      Total payable range: Rs. 800 to Rs. 1600 per team. <br />
+                      Cash prizes are provided only for Technical Events. <br />
                       Lunch included. <br />
                       Pay from single account for the entire team. <br />
                       <span>{'// Click image to expand'}</span>

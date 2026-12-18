@@ -21,6 +21,9 @@ export interface ProtocolRuleSection {
   rules: ProtocolRule[];
 }
 
+/** Shown once below the rules of every event by the event page. */
+export const JUDGE_DECISION_NOTE = { label: 'Note', value: "Judge's decision is final." };
+
 export interface EventProtocol {
   slug: string;
   title: string;
@@ -34,8 +37,6 @@ export interface EventProtocol {
   rules: ProtocolRule[];
   /** Optional titled rule groups, shown after `rules`. */
   ruleSections?: ProtocolRuleSection[];
-  /** Optional highlighted line at the end of the rules, e.g. total duration. */
-  ruleSummary?: { label: string; value: string };
   studentCoordinators: EventCoordinator[];
   staffCoordinators: EventCoordinator[];
 }
@@ -51,21 +52,39 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Paper Presentation is designed for students who want to present research ideas, innovative concepts, case studies, or solution-driven findings in AI, data science, and related domains.',
     venue: 'MECH Seminar Hall',
-    teamSize: '1-4 participants per team',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'PPT Presentation + Q&A',
     image: '/flyers/paper-presentation.png',
-    rules: [
-      'Topics must be technical or research oriented.',
-      'Participants may choose topics from AI and Data Science, Cyber Security, IoT, Machine Learning, Cloud Computing, Emerging Technologies, or related technical domains.',
-      'The presentation must be prepared and presented using PowerPoint format (PPT or PPTX).',
-      'A maximum of 10 to 12 slides is recommended.',
-      'Each team will get 8 to 10 minutes for the presentation.',
-      'An additional 2 to 3 minutes will be allotted for the Q&A session.',
-      'Participants must report 30 minutes before the event starts.',
-      'Plagiarism is strictly prohibited.',
-      'Use of proper citations and references is mandatory.',
-      'Judges decision will be final and binding.',
-      'Recommended PPT format: Title, Abstract, Introduction, Methodology or Concept, Results or Discussion, Conclusion, and References.',
+    rules: [],
+    ruleSections: [
+      {
+        title: 'Rules and Regulations',
+        rules: [
+          {
+            title: 'Hackathon Duration & Team Size',
+            description:
+              'The hackathon will run for 3 hours, including a short break. Each team must consist of 2–4 members.',
+          },
+          {
+            title: 'Project Requirements',
+            description:
+              'Projects must focus on one of the six specified areas. Teams must bring their own IoT or hardware components, if required.',
+          },
+          {
+            title: 'Development',
+            description: 'Teams must develop their projects within the allotted time.',
+          },
+          {
+            title: 'Three Stages',
+            description: 'Idea & Thinking, Technology & Implementation, and Presentation & Demo.',
+          },
+          {
+            title: 'Participant Guidelines',
+            description:
+              'Participants must remain at the venue throughout the programme (except for restroom breaks). Bring your own laptops and gadgets, and ensure their safety. Power sockets and network facilities will be provided.',
+          },
+        ],
+      },
     ],
     studentCoordinators: [
       {
@@ -115,23 +134,34 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Project Expo gives participants a platform to demonstrate working prototypes, application concepts, hardware integrations, or deployable problem-solving models to the judges and audience.',
     venue: 'GEN AI Lab',
-    teamSize: '1-4 participants per team',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'PPT Presentation + Prototype Demo',
     image: '/flyers/project-expo.png',
     rules: [
-      'Projects must be technical, innovative, or research-oriented.',
-      'Participants can develop projects in any technology domain under an open-technology approach.',
-      'Projects and prototypes may be developed before the event.',
-      'Presentation must be done using PowerPoint format (PPT or PPTX).',
-      'A maximum of 10 to 12 slides is recommended.',
-      'Each team will get 5 to 7 minutes for the presentation.',
-      'An additional 2 to 3 minutes will be allotted for the Q&A session.',
-      'Participants must report 30 minutes before the event starts.',
-      'Internet connection will be provided by the college.',
-      'A working prototype demonstration is required during the presentation.',
-      'Plagiarism is strictly prohibited.',
-      'Judges decision will be final and binding.',
-      'Recommended PPT format: Title, Problem Statement, Objective, Proposed Solution, Technology Used, Future Scope, and Conclusion.',
+      {
+        title: 'Project Eligibility',
+        description:
+          'Projects must be technical, innovative or research-oriented. Any technology domain is allowed, and projects may be developed before the event.',
+      },
+      {
+        title: 'Presentation Requirements',
+        description:
+          'PPT/PPTX format, maximum 10–12 slides recommended, covering problem statement, objectives, proposed solution, technology, future scope and conclusion.',
+      },
+      {
+        title: 'Presentation & Q&A',
+        description: '5–7 minutes for presentation and 2–3 minutes for Q&A.',
+      },
+      {
+        title: 'Prototype Demonstration',
+        description:
+          "A working prototype is mandatory. Participants must clearly demonstrate the project's functionality, implementation and practical application.",
+      },
+      {
+        title: 'Originality',
+        description:
+          'Plagiarism is strictly prohibited. Projects should demonstrate originality and meaningful problem-solving.',
+      },
     ],
     studentCoordinators: [
       {
@@ -186,34 +216,11 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Glitch Hunter is a three-round technical competition designed to test participants’ programming knowledge, problem-solving skills and debugging abilities.',
     venue: 'Python Lab',
-    teamSize: '2 or 4 participants',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Code Quiz + Coding Challenge + Ultimate Glitch Hunter',
     image: '/flyers/duo-leveling.png',
     rules: [],
     ruleSections: [
-      {
-        title: 'Event Rounds',
-        rules: [
-          {
-            title: 'Round 1 – Code Quiz',
-            description:
-              'An online MCQ-based quiz covering programming concepts, logical reasoning, output prediction and error identification.',
-            details: ['Platform: pulse.ramcoad.com', 'Duration: 20 Minutes', 'Qualification: Top 20 Teams'],
-          },
-          {
-            title: 'Round 2 – Coding Challenge',
-            description:
-              'Participants must solve three coding problems of varying difficulty using C, C++, Java or Python.',
-            details: ['Duration: 40 Minutes', 'Qualification: Top 10 Teams'],
-          },
-          {
-            title: 'Round 3 – Ultimate Glitch Hunter',
-            description:
-              'Participants will be given three programs containing intentional errors. Teams must identify and fix the bugs correctly within the shortest possible time.',
-            details: ['Duration: 30 Minutes', 'Winners: Top 3 Teams'],
-          },
-        ],
-      },
       {
         title: 'Rules and Regulations',
         rules: [
@@ -221,11 +228,9 @@ export const eventProtocols: EventProtocol[] = [
           'The use of AI tools and external assistance is strictly prohibited.',
           'Plagiarism or malpractice will result in immediate disqualification.',
           'Teams will be ranked based on accuracy and completion time.',
-          'The judges’ decision will be final.',
         ],
       },
     ],
-    ruleSummary: { label: 'Total Duration', value: '90 Minutes' },
     studentCoordinators: [
       {
         name: 'Mathan Kumar. M',
@@ -269,7 +274,7 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Treasure Hunt is an interactive campus challenge where participants decode clues, move through checkpoints, and combine observation with quick decision-making to reach the final destination.',
     venue: 'RIT Campus',
-    teamSize: '1-4 participants per team',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Clue-Based Team Hunt',
     image: '/flyers/treasure-hunt.png',
     rules: [
@@ -339,7 +344,7 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Food Frenzy is a light-hearted entertainment event where participants face surprise combinations, mini-round tasks, and expression-based challenges designed to test confidence and composure.',
     venue: 'C3L03,C3L04',
-    teamSize: '2-4 participants per team',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: '4 Rounds + Weird Food Challenge',
     image: '/flyers/food-frenzy.png',
     rules: [
@@ -399,7 +404,7 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Cursed Crown is an online chess competition for teams of 2 to 4 members where participants advance through direct eliminator rounds under rapid time control, with bullet tie-breaks used to decide drawn matches.',
     venue: 'Gen AI Lab',
-    teamSize: 'Individual',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online Eliminator Matches',
     image: '/flyers/cursed-crown.png',
     rules: [
@@ -455,7 +460,7 @@ export const eventProtocols: EventProtocol[] = [
     about:
       'Auction Arena is an online cricket strategy event inspired by professional league auctions. Teams begin with an IPL quiz screening round, move into a live player auction with a fixed purse, and then compete in online Super Over matches to decide the champions. Success depends on IPL knowledge, smart bidding, legal squad building, and quick tactical decisions.',
     venue: 'EEE Seminar Hall',
-    teamSize: '4 participants per team',
+    teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online IPL Quiz + Player Auction ',
     image: '/flyers/auction-arena.png',
     rules: [

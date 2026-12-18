@@ -50,7 +50,8 @@ const NON_TECHNICAL_GROUP_A_OPTIONS = ['Treasure Hunt', 'Auction Arena'];
 const NON_TECHNICAL_GROUP_B_OPTIONS = ['Food Frenzy', 'Cursed Crown'];
 const CLOSED_NON_TECHNICAL_GROUP_B_OPTIONS = ['Food Frenzy'];
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
-const MIN_TEAM_MEMBERS = 1;
+const LEAD_MEMBER_COUNT = 1; // Member 1 is always present
+const MIN_TEAM_MEMBERS = 2;
 const MAX_TEAM_MEMBERS = 4;
 const REGISTRATION_FEE_PER_MEMBER = 400;
 
@@ -137,7 +138,7 @@ const RegistrationForm: React.FC = () => {
     formData.member_4_phone,
   ].every((value) => value.trim().length > 0);
   const previewTeamMemberCount =
-    MIN_TEAM_MEMBERS + (member2PreviewProvided ? 1 : 0) + (member3PreviewProvided ? 1 : 0) + (member4PreviewProvided ? 1 : 0);
+    LEAD_MEMBER_COUNT + (member2PreviewProvided ? 1 : 0) + (member3PreviewProvided ? 1 : 0) + (member4PreviewProvided ? 1 : 0);
   const effectiveFeePerMember = formData.is_ramco_team ? 0 : REGISTRATION_FEE_PER_MEMBER;
   const previewTotalPayable = previewTeamMemberCount * effectiveFeePerMember;
 
@@ -216,9 +217,9 @@ const RegistrationForm: React.FC = () => {
       if (member4Provided && !member3Provided) {
         throw new Error('Add Member 3 before adding Member 4.');
       }
-      const teamMemberCount = MIN_TEAM_MEMBERS + (member2Provided ? 1 : 0) + (member3Provided ? 1 : 0) + (member4Provided ? 1 : 0);
+      const teamMemberCount = LEAD_MEMBER_COUNT + (member2Provided ? 1 : 0) + (member3Provided ? 1 : 0) + (member4Provided ? 1 : 0);
       if (teamMemberCount < MIN_TEAM_MEMBERS || teamMemberCount > MAX_TEAM_MEMBERS) {
-        throw new Error('Team size must be between 1 and 4 members.');
+        throw new Error('Team size must be between 2 and 4 members.');
       }
       if (formData.technical_event.length < 1 || formData.technical_event.length > 2) {
         throw new Error('Please select at least one and at most two technical events.');
@@ -423,7 +424,7 @@ const RegistrationForm: React.FC = () => {
               {/* Members */}
               <div className="bg-white/80 p-6 rounded-2xl border border-[rgba(0,0,0,0.05)] shadow-sm">
                 <p className="text-sm text-[var(--text-muted)] mb-6 border-b border-[rgba(0,0,0,0.05)] pb-4">
-                  Team size must be minimum 1 and maximum 4 members. Solo registration is allowed.
+                  Team size must be minimum 2 and maximum 4 members.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -664,7 +665,7 @@ const RegistrationForm: React.FC = () => {
                         </span>
                         <div className="mt-2 text-sm">
                           <span className="text-[var(--text-muted)] block">At Rs. {REGISTRATION_FEE_PER_MEMBER} per participant ({previewTeamMemberCount} members)</span>
-                          <span className="text-[var(--text-muted)] block">Team payable range: Rs. 400 to Rs. 1600</span>
+                          <span className="text-[var(--text-muted)] block">Team payable range: Rs. 800 to Rs. 1600</span>
                           <span className="text-[var(--secondary-accent)] font-medium">+ Lunch included</span>
                         </div>
                       </div>

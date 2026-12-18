@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import type { EventCoordinator, EventProtocol, ProtocolRule } from '@/lib/event-protocols';
-import { eventProtocols, getEventProtocol } from '@/lib/event-protocols';
+import { JUDGE_DECISION_NOTE, eventProtocols, getEventProtocol } from '@/lib/event-protocols';
 
 import BrochurePreview from './BrochurePreview';
 import ProtocolChrome from './ProtocolChrome';
@@ -77,8 +77,8 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
   ];
   // Events whose rules are all plain sentences keep the original three-column layout.
   const usesPlainRuleLayout =
-    !protocol.ruleSections && !protocol.ruleSummary && protocol.rules.every((rule) => typeof rule === 'string');
-  const ruleGroups = splitIntoBalancedGroups(protocol.rules, 3);
+    !protocol.ruleSections && protocol.rules.every((rule) => typeof rule === 'string');
+  const ruleGroups = splitIntoBalancedGroups(ruleSections[0]?.rules ?? [], 3);
   const coordinatorEntries = [...protocol.studentCoordinators, ...protocol.staffCoordinators].filter(
     (coordinator) => coordinator.name.trim().length > 0
   );
@@ -97,7 +97,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     studentIncharges.length > 0
       ? {
           key: 'student-incharge',
-          title: 'Student Incharge',
+          title: 'Student Co-ordinators',
           coordinators: studentIncharges,
           variant: 'lead' as const,
         }
@@ -105,7 +105,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     studentCoordinators.length > 0
       ? {
           key: 'student-coordinators',
-          title: 'Student Coordinators',
+          title: 'Student Co-ordinators',
           coordinators: studentCoordinators,
           variant: 'default' as const,
         }
@@ -113,14 +113,14 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     facultyIncharges.length > 0
       ? {
           key: 'faculty-incharge',
-          title: 'Faculty Incharge',
+          title: 'Faculty Co-ordinators',
           coordinators: facultyIncharges,
           variant: 'faculty' as const,
         }
       : null,
     ...otherCoordinatorGroups.map((group) => ({
       key: group.role,
-      title: group.role,
+      title: getCoordinatorLabel(group.role),
       coordinators: group.coordinators,
       variant: 'default' as const,
     })),
@@ -152,9 +152,8 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
           </section>
 
           <section className={styles.terminalGrid}>
-            <SnapshotCard label="Format" value={protocol.format} />
+            <SnapshotCard label="Event Overview" value={protocol.format} />
             <SnapshotCard label="Team Size" value={protocol.teamSize} />
-            <SnapshotCard label="Venue" value={protocol.venue} />
           </section>
 
           <section className={styles.brochureSection}>
@@ -223,23 +222,21 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                           </ol>
                         </div>
                       ))}
-                      {protocol.ruleSummary ? (
-                        <div className={styles.ruleSummary}>
-                          <span className={styles.ruleSummaryLabel}>{protocol.ruleSummary.label}</span>
-                          <span className={styles.ruleSummaryValue}>{protocol.ruleSummary.value}</span>
-                        </div>
-                      ) : null}
                     </div>
                   )}
+                  <p className={styles.ruleNote}>
+                    <span className={styles.ruleNoteLabel}>{JUDGE_DECISION_NOTE.label}:</span>{' '}
+                    <span className={styles.ruleNoteValue}>{JUDGE_DECISION_NOTE.value}</span>
+                  </p>
                 </ProtocolSurfaceCard>
 
                 <ProtocolSurfaceCard
                   code="PRO-02"
                   status="SYNCED"
                   icon={<CoordinatorIcon />}
-                  section="Coordinator"
-                  title="Coordinator Details"
-                  subtitle="Primary event contacts arranged by student lead, coordinators, and faculty incharge."
+                  section="Co-ordinators"
+                  title="Co-ordinator Details"
+                  subtitle="Primary event contacts arranged by Student Co-ordinators and Faculty Co-ordinators."
                 >
                   {coordinatorEntries.length > 0 ? (
                     <div className={styles.coordinatorColumns}>
@@ -266,36 +263,6 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   ) : (
                     <p className={styles.aboutText}>Coordinator details will be updated soon.</p>
                   )}
-                </ProtocolSurfaceCard>
-
-                <ProtocolSurfaceCard
-                  code="PRO-03"
-                  status="INFO-NODE"
-                  icon={<AboutIcon />}
-                  section="Information"
-                  title="Information of the Event"
-                  subtitle="Quick overview and event information."
-                >
-                  <div className={styles.infoColumns}>
-                    <div className={styles.infoColumn}>
-                      <p className={styles.infoColumnLabel}>Overview</p>
-                      <p className={styles.aboutText}>{protocol.about}</p>
-                    </div>
-                    <div className={styles.infoColumn}>
-                      <p className={styles.infoColumnLabel}>Participation</p>
-                      <div className={styles.detailColumnStack}>
-                        <DetailCard label="Category" value={protocol.category} />
-                        <DetailCard label="Team Size" value={protocol.teamSize} />
-                      </div>
-                    </div>
-                    <div className={styles.infoColumn}>
-                      <p className={styles.infoColumnLabel}>Event Setup</p>
-                      <div className={styles.detailColumnStack}>
-                        <DetailCard label="Format" value={protocol.format} />
-                        <DetailCard label="Venue" value={protocol.venue} />
-                      </div>
-                    </div>
-                  </div>
                 </ProtocolSurfaceCard>
               </div>
             </div>
@@ -354,15 +321,6 @@ function ProtocolSurfaceCard({
   );
 }
 
-function DetailCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.detailCard}>
-      <p className={styles.detailLabel}>{label}</p>
-      <p className={styles.detailValue}>{value}</p>
-    </div>
-  );
-}
-
 function CoordinatorCard({
   coordinator,
   variant = 'default',
@@ -379,7 +337,7 @@ function CoordinatorCard({
 
   return (
     <div className={cardClassName}>
-      <p className={styles.coordinatorRole}>{coordinator.role}</p>
+      <p className={styles.coordinatorRole}>{getCoordinatorLabel(coordinator.role)}</p>
       <p className={styles.coordinatorName}>{coordinator.name}</p>
       {coordinator.contact ? (
         <a href={`tel:${coordinator.contact}`} className={styles.coordinatorContact}>
@@ -412,16 +370,6 @@ function CoordinatorIcon() {
   );
 }
 
-function AboutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" y1="16" x2="12" y2="12" />
-      <line x1="12" y1="8" x2="12.01" y2="8" />
-    </svg>
-  );
-}
-
 function RuleContent({ rule }: { rule: ProtocolRule }) {
   if (typeof rule === 'string') {
     return <p className={styles.ruleText}>{rule}</p>;
@@ -449,6 +397,13 @@ function RuleContent({ rule }: { rule: ProtocolRule }) {
       ) : null}
     </div>
   );
+}
+
+/** Display label for a coordinator role, using the "Co-ordinators" wording. */
+function getCoordinatorLabel(role: string) {
+  if (role === 'Faculty Incharge' || role === 'Faculty Coordinator') return 'Faculty Co-ordinators';
+  if (role === 'Student Incharge' || role === 'Student Coordinator') return 'Student Co-ordinators';
+  return role;
 }
 
 function splitIntoBalancedGroups<T>(items: T[], preferredGroupCount: number) {

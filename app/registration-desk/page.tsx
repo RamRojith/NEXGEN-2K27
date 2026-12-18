@@ -392,16 +392,16 @@ export default function RegistrationDeskPage() {
     if (!form.is_ramco_team && !form.college_name.trim()) return setStatus({ type: 'err', message: 'College name is required.', loading: false });
     if (![form.member_1_name, form.member_1_college_id, form.member_1_email, form.member_1_phone].every((value) => value.trim()))
       return setStatus({ type: 'err', message: 'Member 1 must include name, college ID, email, and phone.', loading: false });
-    if (member2Fields.filter(Boolean).length > 0 && !preview.member2) return setStatus({ type: 'err', message: 'Member 2 details are incomplete.', loading: false });
+    if (!preview.member2) return setStatus({ type: 'err', message: 'Team size must be between 2 and 4 members. Member 2 must include name, college ID, email, and phone.', loading: false });
     if (member3Fields.filter(Boolean).length > 0 && !preview.member3) return setStatus({ type: 'err', message: 'Member 3 details are incomplete.', loading: false });
     if (member4Fields.filter(Boolean).length > 0 && !preview.member4) return setStatus({ type: 'err', message: 'Member 4 details are incomplete.', loading: false });
     if (preview.member3 && !preview.member2) return setStatus({ type: 'err', message: 'Add Member 2 before Member 3.', loading: false });
     if (preview.member4 && !preview.member3) return setStatus({ type: 'err', message: 'Add Member 3 before Member 4.', loading: false });
     if (!form.is_ramco_team && !form.payment_id.trim()) return setStatus({ type: 'err', message: 'Transaction ID is required after scan-and-pay.', loading: false });
-    if (form.technical_event.filter((event) => TECH_A.includes(event)).length > 1 || form.technical_event.filter((event) => TECH_B.includes(event)).length > 1 || form.technical_event.length > 2)
-      return setStatus({ type: 'err', message: 'Choose up to 1 technical event from each technical core.', loading: false });
-    if (form.non_technical_event.filter((event) => NONTECH_A.includes(event)).length > 1 || form.non_technical_event.filter((event) => NONTECH_B.includes(event)).length > 1 || form.non_technical_event.length > 2)
-      return setStatus({ type: 'err', message: 'Choose up to 1 non-technical event from each non-technical core.', loading: false });
+    if (form.technical_event.length !== 1)
+      return setStatus({ type: 'err', message: form.technical_event.length > 1 ? 'Selecting 2 Technical Events is not allowed. Select exactly 1 Technical Event.' : 'Select 1 Technical Event and 1 Non-Technical Event.', loading: false });
+    if (form.non_technical_event.length !== 1)
+      return setStatus({ type: 'err', message: 'Select 1 Technical Event and 1 Non-Technical Event.', loading: false });
 
     setStatus({ type: '', message: 'Saving on-spot registration...', loading: true });
     try {
@@ -557,13 +557,13 @@ export default function RegistrationDeskPage() {
                   <div key={index} className="desk-member-card">
                     <div className="desk-member-card-head">
                       <strong className="desk-mono" style={{ fontSize: 13 }}>Member {index}</strong>
-                      <span className="desk-member-badge desk-mono">{index === 1 ? 'Required' : 'Optional'}</span>
+                      <span className="desk-member-badge desk-mono">{index <= 2 ? 'Required' : 'Optional'}</span>
                     </div>
                     <div className="desk-grid">
-                      <DeskField label="Name" name={`member_${index}_name` as keyof DeskForm} value={form[`member_${index}_name` as keyof DeskForm] as string} onChange={handleInput} required={index === 1} placeholder="Participant Name" />
-                      <DeskField label="College ID" name={`member_${index}_college_id` as keyof DeskForm} value={form[`member_${index}_college_id` as keyof DeskForm] as string} onChange={handleInput} required={index === 1} placeholder="College ID" />
-                      <DeskField label="Email" name={`member_${index}_email` as keyof DeskForm} value={form[`member_${index}_email` as keyof DeskForm] as string} onChange={handleInput} type="email" required={index === 1} placeholder="student@mail.com" />
-                      <DeskField label="Phone" name={`member_${index}_phone` as keyof DeskForm} value={form[`member_${index}_phone` as keyof DeskForm] as string} onChange={handleInput} required={index === 1} placeholder="+91 XXXXX XXXXX" />
+                      <DeskField label="Name" name={`member_${index}_name` as keyof DeskForm} value={form[`member_${index}_name` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="Participant Name" />
+                      <DeskField label="College ID" name={`member_${index}_college_id` as keyof DeskForm} value={form[`member_${index}_college_id` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="College ID" />
+                      <DeskField label="Email" name={`member_${index}_email` as keyof DeskForm} value={form[`member_${index}_email` as keyof DeskForm] as string} onChange={handleInput} type="email" required={index <= 2} placeholder="student@mail.com" />
+                      <DeskField label="Phone" name={`member_${index}_phone` as keyof DeskForm} value={form[`member_${index}_phone` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="+91 XXXXX XXXXX" />
                     </div>
                   </div>
                 ))}
@@ -600,6 +600,7 @@ export default function RegistrationDeskPage() {
 
             <div className="desk-card">
               <div className="desk-kicker desk-mono">Event Selection</div>
+              <p className="desk-copy">Select 1 Technical Event and 1 Non-Technical Event. Selecting 2 Technical Events is not allowed.</p>
               <div className="desk-section" style={{ marginTop: 16 }}>
                 <h3 className="desk-section-title desk-mono">Technical Core A</h3>
                 <div className="desk-chip-row">

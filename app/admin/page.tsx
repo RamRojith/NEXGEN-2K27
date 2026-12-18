@@ -524,8 +524,8 @@ function buildAttendanceSheetPageMarkup(
         </div>
         <div class="footer">
           ${isLastPage ? `
-            <span>Student Incharge</span>
-            <span>Faculty Incharge</span>
+            <span>Student Co-ordinators</span>
+            <span>Faculty Co-ordinators</span>
             <span>HOD</span>
           ` : ''}
         </div>
@@ -858,7 +858,7 @@ function buildTeamDetailsSheetPageMarkup(
         </div>
 
         <div class="footer" style="margin-bottom: 12px; ${isLastPage ? '' : 'display: none;'}">
-          <span>Faculty Incharge</span>
+          <span>Faculty Co-ordinators</span>
           <span>HOD</span>
         </div>
         <div class="footer" style="font-weight: normal; color: #6b7280; font-size: 10px;">

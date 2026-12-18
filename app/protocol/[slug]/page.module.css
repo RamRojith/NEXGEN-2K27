@@ -140,7 +140,7 @@
 
 .terminalGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 25px;
   max-width: 980px;
   margin: 28px auto 64px;
@@ -610,7 +610,7 @@
 }
 
 .ruleDetailLabel,
-.ruleSummaryLabel {
+.ruleNoteLabel {
   color: var(--neon-accent);
   font-size: 0.7rem;
   font-weight: 800;
@@ -627,23 +627,20 @@
   overflow-wrap: anywhere;
 }
 
-.ruleSummary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+/* Judge's note shown below the rules of every event */
+.ruleNote {
+  margin: 22px 0 0;
   padding: 16px 18px;
   border: 1px solid rgba(var(--secondary-rgb), 0.3);
   border-radius: 18px;
   background: rgba(var(--accent-rgb), 0.1);
+  line-height: 1.5;
 }
 
-.ruleSummaryValue {
+.ruleNoteValue {
   color: var(--text-main);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 800;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .coordinatorGroup {

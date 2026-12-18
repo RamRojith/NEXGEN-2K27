@@ -11,7 +11,11 @@ const TECHNICAL_EVENT_OPTIONS = [...TECHNICAL_CORE_A_OPTIONS, ...TECHNICAL_CORE_
 const NON_TECHNICAL_GROUP_A_OPTIONS = ["Treasure Hunt", "Auction Arena"];
 const NON_TECHNICAL_GROUP_B_OPTIONS = ["Food Frenzy", "Cursed Crown"];
 
-const assertValidEventSelection = (technicalEvents: string[], nonTechnicalEvents: string[]) => {
+const assertValidEventSelection = (
+  technicalEvents: string[],
+  nonTechnicalEvents: string[],
+  requireOneOfEach = true
+) => {
   const hasOnlyKnownTechnicalEvents = technicalEvents.every((e) => TECHNICAL_EVENT_OPTIONS.includes(e));
   const selectedTechCoreA = technicalEvents.filter((e) => TECHNICAL_CORE_A_OPTIONS.includes(e));
   const selectedTechCoreB = technicalEvents.filter((e) => TECHNICAL_CORE_B_OPTIONS.includes(e));
@@ -20,6 +24,17 @@ const assertValidEventSelection = (technicalEvents: string[], nonTechnicalEvents
   const hasOnlyKnownNonTech = nonTechnicalEvents.every(
     (e) => NON_TECHNICAL_GROUP_A_OPTIONS.includes(e) || NON_TECHNICAL_GROUP_B_OPTIONS.includes(e)
   );
+  // New registrations: exactly 1 technical and 1 non-technical event.
+  if (requireOneOfEach) {
+    if (!hasOnlyKnownTechnicalEvents || !hasOnlyKnownNonTech || technicalEvents.length !== 1 || nonTechnicalEvents.length !== 1) {
+      throw new Error(
+        technicalEvents.length > 1
+          ? "Selecting 2 Technical Events is not allowed. Select exactly 1 Technical Event and 1 Non-Technical Event."
+          : "Select 1 Technical Event and 1 Non-Technical Event."
+      );
+    }
+    return;
+  }
   if (
     !hasOnlyKnownTechnicalEvents ||
     selectedTechCoreA.length > 1 ||
@@ -33,7 +48,8 @@ const assertValidEventSelection = (technicalEvents: string[], nonTechnicalEvents
     throw new Error("Non-technical events are optional. You can choose at most 1 event from Core A and at most 1 event from Core B.");
 };
 
-const MIN_TEAM_MEMBERS = 1;
+const LEAD_MEMBER_COUNT = 1; // Member 1 is always present
+const MIN_TEAM_MEMBERS = 2;
 const MAX_TEAM_MEMBERS = 4;
 const REGISTRATION_FEE_PER_MEMBER = 400;
 const ON_SPOT_REGISTRATION_FEE_PER_MEMBER = 450;
@@ -87,7 +103,10 @@ const normalizeTransactionHashId = (transactionHashId: string | undefined) => {
   return normalized;
 };
 
-const normalizeAndValidateTeamMembers = <T extends RegistrationMemberFields>(args: T) => {
+const normalizeAndValidateTeamMembers = <T extends RegistrationMemberFields>(
+  args: T,
+  minimumMembers: number = MIN_TEAM_MEMBERS
+) => {
   const normalized = {
     ...args,
     team_name: args.team_name.trim(),
@@ -167,9 +186,9 @@ const normalizeAndValidateTeamMembers = <T extends RegistrationMemberFields>(arg
     previousMemberIsComplete = true;
   }
 
-  const teamMemberCount = MIN_TEAM_MEMBERS + optionalMemberCount;
-  if (teamMemberCount < MIN_TEAM_MEMBERS || teamMemberCount > MAX_TEAM_MEMBERS) {
-    throw new Error(`Team size must be between ${MIN_TEAM_MEMBERS} and ${MAX_TEAM_MEMBERS} members.`);
+  const teamMemberCount = LEAD_MEMBER_COUNT + optionalMemberCount;
+  if (teamMemberCount < minimumMembers || teamMemberCount > MAX_TEAM_MEMBERS) {
+    throw new Error(`Team size must be between ${minimumMembers} and ${MAX_TEAM_MEMBERS} members.`);
   }
 
   return { ...normalized, teamMemberCount };
@@ -600,7 +619,8 @@ export const updateRegistration = mutation({
     const current = await ctx.db.get(args.id);
     if (!current) throw new Error("Registration not found.");
 
-    const { id, teamMemberCount, ...normalizedFields } = normalizeAndValidateTeamMembers(args);
+    // Admin edits still accept older single-member teams; new registrations require MIN_TEAM_MEMBERS.
+    const { id, teamMemberCount, ...normalizedFields } = normalizeAndValidateTeamMembers(args, LEAD_MEMBER_COUNT);
     const isRamcoTeam = normalizedFields.is_ramco_team ?? current.is_ramco_team ?? false;
     const isOnSpot = normalizedFields.on_spot ?? current.on_spot ?? false;
     const paymentRequired = requiresPaymentForRegistration(isRamcoTeam, isOnSpot);
@@ -615,7 +635,8 @@ export const updateRegistration = mutation({
     const { normalizedTeamName, registration: existing } = await findRegistrationByTeamName(ctx.db, normalizedFields.team_name);
     if (existing && existing._id !== args.id)
       throw new Error("Another team is already using this name. Please choose a different team name.");
-    assertValidEventSelection(normalizedFields.technical_event, normalizedFields.non_technical_event);
+    // Admin edits keep the earlier rules so older registrations can still be edited.
+    assertValidEventSelection(normalizedFields.technical_event, normalizedFields.non_technical_event, false);
     const feePerMember = getFeePerMember(isRamcoTeam, isOnSpot);
     const registrationFeeTotal = getRegistrationFeeTotal(teamMemberCount, isRamcoTeam, isOnSpot);
     await ctx.db.patch(id, {

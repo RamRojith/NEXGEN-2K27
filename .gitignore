@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local secrets / scripts (keep out of git)
+test-email.mjs
+seed-admin.mjs
+seed-admin.json
