@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, ChangeEvent, FormEvent as ReactFormEvent } from 'react';
-import { useMutation, useAction, useConvex } from 'convex/react';
+import { useMutation, useConvex } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -84,7 +84,6 @@ const RegistrationForm: React.FC = () => {
   const router = useRouter();
   const generateUploadUrl = useMutation(api.registrations.generateUploadUrl);
   const submitRegistration = useMutation(api.registrations.submitRegistration);
-  const sendConfirmationEmail = useAction(api.registrations.sendConfirmationEmail);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -321,27 +320,6 @@ const RegistrationForm: React.FC = () => {
         payment_proof_storage_id: storageId,
         transaction_hash_id: formData.is_ramco_team ? undefined : formData.transaction_hash_id.trim(),
       });
-
-      // 3. Send confirmation email (non-blocking failure)
-      try {
-        await sendConfirmationEmail({
-          team_name: formData.team_name,
-          member_1_name: formData.member_1_name,
-          member_1_email: formData.member_1_email,
-          member_2_name: member2Provided ? formData.member_2_name : undefined,
-          member_2_email: member2Provided ? formData.member_2_email : undefined,
-          member_3_name: member3Provided ? formData.member_3_name : undefined,
-          member_3_email: member3Provided ? formData.member_3_email : undefined,
-          member_4_name: member4Provided ? formData.member_4_name : undefined,
-          member_4_email: member4Provided ? formData.member_4_email : undefined,
-          college_name: normalizedCollegeName,
-          technical_event: formData.technical_event,
-          non_technical_event: formData.non_technical_event,
-          optional_events: formData.optional_events,
-        });
-      } catch {
-        // email failure shouldn't block success
-      }
 
       setShowModal(true);
       setSubmittedData({ ...formData, college_name: normalizedCollegeName });
@@ -757,7 +735,7 @@ const RegistrationForm: React.FC = () => {
                 <div className="text-5xl mb-4">🎉</div>
                 <h2 className="text-2xl font-black text-white mb-2">DATA_TRANSMISSION_SUCCESS: Registration saved!</h2>
                 <p className="text-[var(--text-muted)] text-sm">
-                  Close this popup to refresh the base. A confirmation email has been sent to your registered email address.
+                  Close this popup to refresh the base.
                 </p>
               </div>
 

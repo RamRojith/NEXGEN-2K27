@@ -31,6 +31,10 @@ export default defineSchema({
     is_ramco_team: v.optional(v.boolean()),
     on_spot: v.optional(v.boolean()),
     payment_proof_storage_id: v.optional(v.id("_storage")),
+    member_1_id_card_storage_id: v.optional(v.id("_storage")),
+    member_2_id_card_storage_id: v.optional(v.id("_storage")),
+    member_3_id_card_storage_id: v.optional(v.id("_storage")),
+    member_4_id_card_storage_id: v.optional(v.id("_storage")),
     transaction_hash_id: v.optional(v.string()),
     team_member_count: v.optional(v.number()),
     fee_per_member: v.optional(v.number()),
@@ -40,11 +44,32 @@ export default defineSchema({
   })
     .index("by_team_name", ["team_name"])
     .index("by_team_name_normalized", ["team_name_normalized"])
-    .index("by_college", ["college_name"]),
+    .index("by_college", ["college_name"])
+    // Lookups that keep one student in one team (emails stored lowercase, college IDs uppercase).
+    .index("by_member_1_email", ["member_1_email"])
+    .index("by_member_2_email", ["member_2_email"])
+    .index("by_member_3_email", ["member_3_email"])
+    .index("by_member_4_email", ["member_4_email"])
+    .index("by_member_1_college_id", ["member_1_college_id"])
+    .index("by_member_2_college_id", ["member_2_college_id"])
+    .index("by_member_3_college_id", ["member_3_college_id"])
+    .index("by_member_4_college_id", ["member_4_college_id"])
+    // Blocks one payment (UTR) being used by two teams.
+    .index("by_transaction_hash_id", ["transaction_hash_id"]),
   admins: defineTable({
     email: v.string(),
     password_hash: v.string(),
     name: v.string(),
     created_at: v.number(),
   }).index("by_email", ["email"]),
+  // Login sessions for the admin page and the registration desk.
+  admin_sessions: defineTable({
+    token: v.string(),
+    admin_id: v.id("admins"),
+    email: v.string(),
+    role: v.union(v.literal("admin"), v.literal("desk")),
+    expires_at: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_expires_at", ["expires_at"]),
 });

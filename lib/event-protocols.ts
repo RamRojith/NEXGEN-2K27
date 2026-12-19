@@ -260,7 +260,7 @@ export const eventProtocols: EventProtocol[] = [
         contact: '',
       },
       {
-        name: 'Mrs. B. Anitha, AP/AD',
+        name: 'Ms. B. Anitha, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
@@ -325,7 +325,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
    staffCoordinators: [
       {
-        name: 'Mrs. V. Logapriya, AP/AD',
+        name: 'Ms. V. Logapriya, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
@@ -340,26 +340,47 @@ export const eventProtocols: EventProtocol[] = [
     slug: 'food-frenzy',
     title: 'PIXEL BLEND',
     category: 'Non-Technical',
-    tagline: 'A fast, fun reaction challenge built around surprise food combos and high-energy rounds.',
+    tagline: 'Capture the Colour. Create the Collage!',
     about:
       'Food Frenzy is a light-hearted entertainment event where participants face surprise combinations, mini-round tasks, and expression-based challenges designed to test confidence and composure.',
     venue: 'C3L03,C3L04',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: '4 Rounds + Weird Food Challenge',
     image: '/posters/PixelBlend.jpg',
-    rules: [
-      'Two teams will be selected randomly for the challenge.',
-      'Each team must choose a team leader.',
-      'Team leaders will perform the tasks during the game rounds.',
-      'There will be 4 rounds, and the team that loses will take the Weird Food Challenge.',
-      'Round 1 is Biscuit Slide: the player must move a biscuit from the forehead to the mouth without using hands within 1 minute.',
-      'Round 2 is Water Word Guess: one player says a word with a mouth full of water, and the teammate must guess the word within 1 minute.',
-      'Round 3 is Bottle Flip: the player must successfully flip a bottle and land it upright.',
-      'Round 4 is a Surprise Task, which will be announced during the event.',
-      'In Weird Food Challenge Option 1, participants must pick 2 to 3 random foods from the Mystery Box, mix them, and eat within 30 seconds or complete a dare.',
-      'In Weird Food Challenge Option 2, the dice decides the task: 1 means choose any food to eat, 2 or 3 means eat half of the weird food, 4 or 5 means eat the full portion, and 6 means eat a mystery food.',
-      'Participants must eat without reacting, or they must do a dare.',
-      'All food items used in the event will be safe to eat.',
+    rules: [],
+    ruleSections: [
+      {
+        title: 'Event Guidelines & Rules',
+        rules: [
+          {
+            title: 'Colour Identification',
+            description:
+              'Each team must identify the assigned colour and capture photographs that creatively represent it.',
+          },
+          {
+            title: 'Photography & Collage Creation',
+            description:
+              'Teams must capture photographs and create their collages within the event guidelines and instructions provided by the organisers.',
+          },
+          {
+            title: 'Originality & Location',
+            description:
+              'Only original photographs captured during the event within the college campus are permitted. AI-generated and previously captured images are strictly prohibited.',
+          },
+          {
+            title: 'Collage Submission',
+            description: 'Each team must submit two collages using the same set of photographs:',
+            details: [
+              'Creative collage featuring 6–9 photographs.',
+              'Geotagged collage of the same photographs for location verification.',
+            ],
+          },
+          {
+            title: 'Evaluation Criteria',
+            description: 'Photographs must maintain at least 70% representation of the assigned colour.',
+          },
+        ],
+      },
     ],
     studentCoordinators: [
       {
@@ -400,22 +421,25 @@ export const eventProtocols: EventProtocol[] = [
     slug: 'cursed-crown',
     title: 'FRAME FLIX',
     category: 'Non-Technical',
-    tagline: 'Claim the crown through online eliminator battles, sharp calculation, and bullet tie-break nerves.',
+    tagline: 'Capture. Create. Inspire!',
     about:
       'Cursed Crown is an online chess competition for teams of 2 to 4 members where participants advance through direct eliminator rounds under rapid time control, with bullet tie-breaks used to decide drawn matches.',
     venue: 'Gen AI Lab',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online Eliminator Matches',
     image: '/posters/Frame%20Flix.jpg',
-    rules: [
-      'Participation is team-based Individualy.',
-      'Mode of play is online.',
-      'All rounds will be conducted as eliminator matches.',
-      'Group stage matches will be played with 5 minutes per player.',
-      'Semi-finals and the final will be played with 10 minutes per player.',
-      'The winner of each match will directly qualify for the next round.',
-      'In case of any draw, including agreed draw, stalemate, repetition, or insufficient material, the winner will be decided by a bullet match with 1 minute per player.',
-      'The decision of the coordinators will be final, and no disputes will be entertained.',
+    rules: [],
+    ruleSections: [
+      {
+        title: 'Rules & Regulations',
+        rules: [
+          'Participants must follow the given theme for each round and ensure their videos are relevant to the announced topic.',
+          'Only original videos created during the event are permitted. Previously recorded and AI-generated videos are strictly prohibited.',
+          'Participants must bring their own devices for video recording and editing.',
+          'Each team can submit one video per round in MP4 format.',
+          "Videos must demonstrate creativity, originality, storytelling, cinematography, editing quality, and theme representation. Humour must be presented respectfully, and the college's name and reputation must be portrayed positively.",
+        ],
+      },
     ],
     studentCoordinators: [
       {
@@ -463,22 +487,35 @@ export const eventProtocols: EventProtocol[] = [
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Online IPL Quiz + Player Auction ',
     image: '/posters/Fun%20Frenzy.jpg',
-    rules: [
-      'Each team must consist of 2 to 4 members, and the event will be conducted online.',
-      'Round 1 is an online IPL quiz with 20 questions based only on IPL seasons from 2008 onward.',
-      'Each team must submit only one quiz response and complete it within the announced time limit.',
-      'The top 8 teams from the quiz round will qualify for the Player Auction round, and ties will be decided by the fastest submission time.',
-      'Each shortlisted team will receive a purse of Rs75 Crore for the auction.',
-      'Each team must purchase exactly 15 players during the auction.',
-      'Players will be introduced with base prices, and teams must bid above the base price within the time limit fixed by the organizers.',
-      'If two teams bid at the same time, the auctioneer will decide which bid was placed first, and teams must wait for the auctioneer confirmation before continuing.',
-      'Only one member from each team is allowed to place bids, no team may exceed the Rs75 Crore purse limit, and the auctioneer decision will be final.',
-      'Every final squad must contain 15 players in total: 10 Indian players, 5 foreign players, at least 3 uncapped Indian players, and at least 2 wicketkeepers.',
-      'Any team that fails to satisfy the team-composition rules will be eliminated from the competition.',
-      'After the auction, organizers will assign player points based on IPL performance and value, and the top 4 teams by total squad points will advance to the online Super Over round.',
-      'The 4 qualified teams will be split into 2 matchups, each matchup will play one online Super Over, and the 2 winners will advance to the Grand Final.',
-      'The Grand Final will be played as a final Super Over match, and if a Super Over ends in a tie, another Super Over may be played or the team with higher squad points will be declared the winner.',
-      'Participants must maintain fair play and discipline at all times, and any unfair behavior may lead to disqualification.',
+    rules: [],
+    ruleSections: [
+      {
+        title: 'Rules & Regulations',
+        rules: [
+          {
+            title: 'Team Participation',
+            description: 'Participants must register within the specified team size and report before the match begins.',
+          },
+          {
+            title: 'Game Mode',
+            description: 'All matches will be conducted in Free Fire using the mode and map announced by the organisers.',
+          },
+          {
+            title: 'Fair Play',
+            description: 'Hacking, cheating, third-party applications, and unfair gameplay are strictly prohibited.',
+          },
+          {
+            title: 'Match Discipline',
+            description:
+              "Participants must follow the organisers' instructions. Any intentional disruption or misconduct may lead to disqualification.",
+          },
+          {
+            title: 'Winner Selection',
+            description:
+              'Winners will be decided based on survival, kills, and overall match performance according to the tournament format.',
+          },
+        ],
+      },
     ],
     studentCoordinators: [
       {
@@ -509,7 +546,7 @@ export const eventProtocols: EventProtocol[] = [
         contact: '',
       },
       {
-        name: 'Mrs. K. Dhanalakshmi, AP/AD',
+        name: 'Ms. K. Dhanalakshmi, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },

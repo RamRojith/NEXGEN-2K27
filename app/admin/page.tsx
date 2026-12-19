@@ -1,7 +1,8 @@
 'use client';
 
-import { type FormEvent, type MouseEvent, type ReactNode, useState, useSyncExternalStore } from 'react';
+import { createContext, type FormEvent, type MouseEvent, type ReactNode, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useConvex, useMutation, useQuery } from 'convex/react';
+import { ConvexError } from 'convex/values';
 import { api } from '@/convex/_generated/api';
 import { type Id } from '@/convex/_generated/dataModel';
 import { sha256 } from '@/lib/sha256';
@@ -33,6 +34,10 @@ type Reg = {
   is_ramco_team?: boolean;
   on_spot?: boolean;
   payment_proof_storage_id?: Id<'_storage'>;
+  member_1_id_card_storage_id?: Id<'_storage'>;
+  member_2_id_card_storage_id?: Id<'_storage'>;
+  member_3_id_card_storage_id?: Id<'_storage'>;
+  member_4_id_card_storage_id?: Id<'_storage'>;
   transaction_hash_id?: string;
   team_member_count?: number;
   fee_per_member?: number;
@@ -41,12 +46,10 @@ type Reg = {
   created_at: number;
 };
 
-const TECH_CORE_A_EVENTS = ['Paper Presentation', 'Project Expo'];
-const TECH_CORE_B_EVENTS = ['Duo Leveling', 'Pixel Craft 2050'];
-const TECH_EVENTS = [...TECH_CORE_A_EVENTS, ...TECH_CORE_B_EVENTS];
-const NONTECH_GROUP_A_EVENTS = ['Treasure Hunt', 'Auction Arena'];
-const NONTECH_GROUP_B_EVENTS = ['Food Frenzy', 'Cursed Crown'];
-const NONTECH_EVENTS = [...NONTECH_GROUP_A_EVENTS, ...NONTECH_GROUP_B_EVENTS];
+const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
+// Removed event; shown in the edit form only for older teams that still have it.
+const LEGACY_TECH_EVENT = 'Pixel Craft 2050';
+const NONTECH_EVENTS = ['Treasure Hunt', 'Auction Arena', 'Food Frenzy', 'Cursed Crown'];
 const SESSION_KEY = 'nexgen_admin_session';
 const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', {
   day: '2-digit',
@@ -60,33 +63,11 @@ function requiresPaymentForEvents(technicalEvents: string[], isRamcoTeam?: boole
   return isRamcoTeam !== true && onSpot !== true;
 }
 
+// Admin edits stay lenient so older registrations can still be edited.
 function validateEventSelection(technicalEvents: string[], nonTechnicalEvents: string[]) {
-  const selectedTechCoreA = technicalEvents.filter((event) => TECH_CORE_A_EVENTS.includes(event));
-  const selectedTechCoreB = technicalEvents.filter((event) => TECH_CORE_B_EVENTS.includes(event));
-  if (selectedTechCoreA.length > 1 || selectedTechCoreB.length > 1 || technicalEvents.length > 2) {
-    return 'Technical events are optional. Choose up to 1 event from Core A and up to 1 event from Core B.';
-  }
-
-  const selectedNonTechGroupA = nonTechnicalEvents.filter((event) => NONTECH_GROUP_A_EVENTS.includes(event));
-  const selectedNonTechGroupB = nonTechnicalEvents.filter((event) => NONTECH_GROUP_B_EVENTS.includes(event));
-  if (selectedNonTechGroupA.length > 1 || selectedNonTechGroupB.length > 1 || nonTechnicalEvents.length > 2) {
-    return 'Non-technical events are optional. Choose up to 1 event from Core A and up to 1 event from Core B.';
-  }
-
+  if (technicalEvents.length > 2) return 'A team can have at most 2 technical events.';
+  if (new Set(nonTechnicalEvents).size !== nonTechnicalEvents.length) return 'Duplicate non-technical events selected.';
   return null;
-}
-
-function toggleGroupedSelection(current: string[], value: string, groups: string[][]) {
-  if (current.includes(value)) {
-    return current.filter((item) => item !== value);
-  }
-
-  const targetGroup = groups.find((group) => group.includes(value));
-  if (!targetGroup) {
-    return [...current, value];
-  }
-
-  return [...current.filter((item) => !targetGroup.includes(item)), value];
 }
 
 function getRegistrationReviewStatus(reg: Pick<Reg, 'technical_event' | 'is_ramco_team' | 'on_spot' | 'payment_verified'>) {
@@ -125,6 +106,13 @@ function getRegistrationReviewStatus(reg: Pick<Reg, 'technical_event' | 'is_ramc
 
 function getRegistrationMemberCount(reg: Pick<Reg, 'member_1_name' | 'member_2_name' | 'member_3_name' | 'member_4_name'>) {
   return [reg.member_1_name, reg.member_2_name, reg.member_3_name, reg.member_4_name].filter(Boolean).length;
+}
+
+// Amount the team should have paid: the saved total, or members x fee for older records without one.
+function getExpectedPaymentAmount(reg: Reg) {
+  if (typeof reg.registration_fee_total === 'number') return reg.registration_fee_total;
+  const feePerMember = reg.is_ramco_team ? 0 : reg.on_spot ? 450 : 400;
+  return getRegistrationMemberCount(reg) * feePerMember;
 }
 
 function getRegistrationCollegeCategory(reg: Pick<Reg, 'is_ramco_team'>) {
@@ -1122,6 +1110,25 @@ function getRegistrationSearchBlob(reg: Reg) {
   ].join(' ').toLowerCase();
 }
 
+// Login session token, shared with the components that call admin-only server functions.
+const AdminTokenContext = createContext('');
+
+type AdminSession = { token: string; email: string };
+
+function parseAdminSession(raw: string): AdminSession | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<AdminSession>;
+    return typeof parsed.token === 'string' && typeof parsed.email === 'string' ? { token: parsed.token, email: parsed.email } : null;
+  } catch {
+    return null;
+  }
+}
+
+function getAdminErrorMessage(err: unknown, fallback: string) {
+  if (err instanceof ConvexError && typeof err.data === 'string') return err.data;
+  return err instanceof Error ? err.message : fallback;
+}
+
 function emitAdminSessionChange() {
   for (const listener of adminSessionListeners) listener();
 }
@@ -1272,8 +1279,9 @@ function formatRegistrationDate(timestamp: number) {
   return ADMIN_DATE_FORMATTER.format(new Date(timestamp));
 }
 
-function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED' }: { storageId?: Id<'_storage'>; teamName: string; emptyLabel?: string }) {
-  const url = useQuery(api.registrations.getPaymentProofUrl, storageId ? { storageId } : 'skip');
+function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel = 'VIEW PROOF', kicker = 'PAYMENT PROOF', details }: { storageId?: Id<'_storage'>; teamName: string; emptyLabel?: string; buttonLabel?: string; kicker?: string; details?: ReactNode }) {
+  const token = useContext(AdminTokenContext);
+  const url = useQuery(api.registrations.getPaymentProofUrl, storageId ? { storageId, token } : 'skip');
   const [open, setOpen] = useState(false);
 
   if (!storageId) return <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>{emptyLabel}</span>;
@@ -1282,7 +1290,7 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED' }: { storageId
   return (
     <>
       <button onClick={() => setOpen(true)} className="admin-terminal-btn admin-mono" style={{ padding: '10px 16px', fontSize: 13 }}>
-        VIEW PROOF
+        {buttonLabel}
       </button>
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '4vh 16px', overflowY: 'auto' }}>
@@ -1290,7 +1298,7 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED' }: { storageId
             <div className="admin-panel-content">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
                 <div>
-                  <div className="admin-kicker admin-mono">PAYMENT PROOF</div>
+                  <div className="admin-kicker admin-mono">{kicker}</div>
                   <p style={{ color: '#fff', fontWeight: 700, marginTop: 6 }}>{teamName}</p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1302,13 +1310,23 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED' }: { storageId
                   </button>
                 </div>
               </div>
+              {details}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`Payment proof for ${teamName}`} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(255,255,255,0.08)' }} />
+              <img src={url} alt={`${kicker} for ${teamName}`} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(255,255,255,0.08)' }} />
             </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+// A team member's uploaded college ID card.
+function MemberIdCard({ storageId, teamName, member }: { storageId?: Id<'_storage'>; teamName: string; member: number }) {
+  return (
+    <span style={{ display: 'inline-block', marginTop: 8 }} onClick={(event) => event.stopPropagation()}>
+      <ProofViewer storageId={storageId} teamName={`${teamName} - Member ${member}`} emptyLabel="ID card not uploaded" buttonLabel="VIEW ID CARD" kicker="ID CARD" />
+    </span>
   );
 }
 
@@ -1325,6 +1343,7 @@ function ActionBtn({ label, onClick, tone = 'default', disabled = false }: { lab
 
 function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
   const update = useMutation(api.registrations.updateRegistration);
+  const token = useContext(AdminTokenContext);
   const [form, setForm] = useState({ ...reg });
   const [saving, setSaving] = useState(false);
   const paymentRequired = requiresPaymentForEvents(form.technical_event, form.is_ramco_team === true, form.on_spot === true);
@@ -1367,8 +1386,8 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
       ...prev,
       [fieldName]:
         fieldName === 'technical_event'
-          ? toggleGroupedSelection(prev[fieldName], value, [TECH_CORE_A_EVENTS, TECH_CORE_B_EVENTS])
-          : toggleGroupedSelection(prev[fieldName], value, [NONTECH_GROUP_A_EVENTS, NONTECH_GROUP_B_EVENTS]),
+          ? (prev[fieldName].includes(value) ? prev[fieldName].filter((item) => item !== value) : [value])
+          : (prev[fieldName].includes(value) ? prev[fieldName].filter((item) => item !== value) : [...prev[fieldName], value]),
     }));
 
   const save = async () => {
@@ -1386,6 +1405,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
     setSaving(true);
     try {
       await update({
+        token,
         id: reg._id,
         team_name: form.team_name,
         college_name: form.college_name,
@@ -1460,7 +1480,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
                   {form.is_ramco_team === true
                     ? 'This registration is waived and does not need a transaction ID.'
                     : form.on_spot === true
-                      ? 'This team is marked as on-spot registration. Collect Rs. 450 per member offline; no transaction ID is required.'
+                      ? 'This team is marked as on-spot registration. Collect Rs. 450 per member (covers all selected events) offline; no transaction ID is required.'
                       : 'This registration does not need a transaction ID.'}
                 </div>
               </div>
@@ -1490,15 +1510,15 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
               </button>
             </div>
             <p style={{ color: 'var(--text-dim)', marginTop: 10, fontSize: 12 }}>
-              On-spot registrations are charged at Rs. 450 per member and do not require an online transaction ID.
+              On-spot registrations are charged at Rs. 450 per member, covering all selected events, and do not require an online transaction ID.
             </p>
           </div>
 
           <div style={{ marginTop: 22 }}>
             <label className="admin-label admin-mono">Technical Events</label>
-            <p style={{ color: 'var(--text-dim)', marginBottom: 10, fontSize: 12 }}>Pick up to 1 from Core A and up to 1 from Core B. Choosing another option in the same core replaces the old one.</p>
+            <p style={{ color: 'var(--text-dim)', marginBottom: 10, fontSize: 12 }}>Pick 1 technical event. Choosing another one replaces it.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {TECH_EVENTS.map((event) => (
+              {[...TECH_EVENTS, ...(form.technical_event.includes(LEGACY_TECH_EVENT) ? [LEGACY_TECH_EVENT] : [])].map((event) => (
                 <button key={event} type="button" onClick={() => toggleEvent('technical_event', event)} className="admin-filter-btn admin-mono" data-active={form.technical_event.includes(event)}>
                   {event}
                 </button>
@@ -1508,7 +1528,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
 
           <div style={{ marginTop: 18 }}>
             <label className="admin-label admin-mono" style={{ color: 'var(--cyan-accent)' }}>Non-Technical Events</label>
-            <p style={{ color: 'var(--text-dim)', marginBottom: 10, fontSize: 12 }}>Pick up to 1 from Core A and up to 1 from Core B. Choosing another option in the same core replaces the old one.</p>
+            <p style={{ color: 'var(--text-dim)', marginBottom: 10, fontSize: 12 }}>Pick 1 or more non-technical events.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {NONTECH_EVENTS.map((event) => (
                 <button key={event} type="button" onClick={() => toggleEvent('non_technical_event', event)} className="admin-filter-btn admin-mono" data-active={form.non_technical_event.includes(event)}>
@@ -1678,15 +1698,38 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
           <span className="admin-chip admin-mono" style={{ color: status.color, background: status.bg, borderColor: status.border }}>{status.label}</span>
         </td>
         <td>
-          <ProofViewer storageId={reg.payment_proof_storage_id} teamName={reg.team_name} emptyLabel={proofEmptyLabel} />
+          <ProofViewer
+            storageId={reg.payment_proof_storage_id}
+            teamName={reg.team_name}
+            emptyLabel={proofEmptyLabel}
+            details={
+              <div className="admin-detail-card" style={{ display: 'flex', gap: '10px 28px', flexWrap: 'wrap', marginBottom: 14 }}>
+                <div>
+                  <div className="admin-kicker admin-mono">EXPECTED AMOUNT</div>
+                  <div style={{ fontSize: 24, fontWeight: 900, marginTop: 4 }}>Rs. {getExpectedPaymentAmount(reg).toLocaleString('en-IN')}</div>
+                  <div style={{ color: 'var(--text-dim)', fontSize: 12, marginTop: 2 }}>{getRegistrationMemberCount(reg)} member(s)</div>
+                </div>
+                <div>
+                  <div className="admin-kicker admin-mono">TRANSACTION ID (UTR)</div>
+                  <div className="admin-mono" style={{ fontSize: 16, fontWeight: 700, marginTop: 8, overflowWrap: 'anywhere' }}>{reg.transaction_hash_id || '-'}</div>
+                </div>
+                <div style={{ color: 'var(--text-dim)', fontSize: 12, flexBasis: '100%' }}>
+                  Check that the screenshot shows this amount, this transaction ID and the event UPI ID as the payee, then confirm it in the bank statement before verifying.
+                </div>
+              </div>
+            }
+          />
+          {reg.payment_proof_storage_id && (
+            <div className="admin-mono" style={{ color: 'var(--text-dim)', fontSize: 11, marginTop: 6 }}>EXPECTED Rs. {getExpectedPaymentAmount(reg).toLocaleString('en-IN')}</div>
+          )}
         </td>
         <td style={{ color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>
           {formatRegistrationDate(reg.created_at)}
         </td>
         <td>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} onClick={(event) => event.stopPropagation()}>
-            <ActionBtn label={isVerifying ? 'SENDING...' : 'VERIFY'} onClick={() => onVerify(reg._id, true)} tone="default" disabled={isVerifying} />
-            <ActionBtn label={isVerifying ? 'SENDING...' : 'REJECT'} tone="danger" onClick={() => onVerify(reg._id, false)} disabled={isVerifying} />
+            <ActionBtn label={isVerifying ? 'SAVING...' : 'VERIFY'} onClick={() => onVerify(reg._id, true)} tone="default" disabled={isVerifying} />
+            <ActionBtn label={isVerifying ? 'SAVING...' : 'REJECT'} tone="danger" onClick={() => onVerify(reg._id, false)} disabled={isVerifying} />
             <ActionBtn label="EDIT" tone="info" onClick={() => onEdit(reg)} />
             <ActionBtn label="DELETE" tone="danger" onClick={() => onDelete(reg._id)} />
           </div>
@@ -1727,15 +1770,15 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
             </div>
             <div className="admin-detail-grid">
               <DetailBlock label="College" value={reg.college_name} />
-              <DetailBlock label="Member 1" value={<>{reg.member_1_name}<br />{reg.member_1_email}<br />{reg.member_1_phone || '-'}<br />ID: {reg.member_1_college_id}</>} />
+              <DetailBlock label="Member 1" value={<>{reg.member_1_name}<br />{reg.member_1_email}<br />{reg.member_1_phone || '-'}<br />ID: {reg.member_1_college_id}<br /><MemberIdCard storageId={reg.member_1_id_card_storage_id} teamName={reg.team_name} member={1} /></>} />
               {reg.member_2_name && (
-                <DetailBlock label="Member 2" value={<>{reg.member_2_name}<br />{reg.member_2_email || '-'}<br />{reg.member_2_phone || '-'}<br />ID: {reg.member_2_college_id || '-'}</>} />
+                <DetailBlock label="Member 2" value={<>{reg.member_2_name}<br />{reg.member_2_email || '-'}<br />{reg.member_2_phone || '-'}<br />ID: {reg.member_2_college_id || '-'}<br /><MemberIdCard storageId={reg.member_2_id_card_storage_id} teamName={reg.team_name} member={2} /></>} />
               )}
               {reg.member_3_name && (
-                <DetailBlock label="Member 3" value={<>{reg.member_3_name}<br />{reg.member_3_email || '-'}<br />{reg.member_3_phone || '-'}<br />ID: {reg.member_3_college_id || '-'}</>} />
+                <DetailBlock label="Member 3" value={<>{reg.member_3_name}<br />{reg.member_3_email || '-'}<br />{reg.member_3_phone || '-'}<br />ID: {reg.member_3_college_id || '-'}<br /><MemberIdCard storageId={reg.member_3_id_card_storage_id} teamName={reg.team_name} member={3} /></>} />
               )}
               {reg.member_4_name && (
-                <DetailBlock label="Member 4" value={<>{reg.member_4_name}<br />{reg.member_4_email || '-'}<br />{reg.member_4_phone || '-'}<br />ID: {reg.member_4_college_id || '-'}</>} />
+                <DetailBlock label="Member 4" value={<>{reg.member_4_name}<br />{reg.member_4_email || '-'}<br />{reg.member_4_phone || '-'}<br />ID: {reg.member_4_college_id || '-'}<br /><MemberIdCard storageId={reg.member_4_id_card_storage_id} teamName={reg.team_name} member={4} /></>} />
               )}
               <DetailBlock label="Technical Events" value={reg.technical_event.length ? reg.technical_event.join(', ') : '-'} />
               <DetailBlock label="Non-Technical Events" value={reg.non_technical_event.length ? reg.non_technical_event.join(', ') : '-'} />
@@ -1752,7 +1795,7 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
   );
 }
 
-function LoginPage({ onLogin }: { onLogin: (adminEmail: string) => void }) {
+function LoginPage({ onLogin }: { onLogin: (session: AdminSession) => void }) {
   const convex = useConvex();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -1766,12 +1809,12 @@ function LoginPage({ onLogin }: { onLogin: (adminEmail: string) => void }) {
     setLoading(true);
     try {
       const password_hash = await sha256(password);
-      const admin = await convex.query(api.registrations.adminLogin, { email, password_hash });
+      const admin = await convex.mutation(api.registrations.adminLogin, { email, password_hash });
       if (!admin) {
         setError('Invalid email or password.');
         return;
       }
-      onLogin(admin.email);
+      onLogin({ token: admin.token, email: admin.email });
     } catch {
       setError('Login failed. Please try again.');
     } finally {
@@ -1876,8 +1919,179 @@ function AdminBootPage() {
   );
 }
 
-function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () => void }) {
-  const registrations = useQuery(api.registrations.getAllRegistrations);
+type EventStatusFilter = 'all' | 'verified' | 'pending';
+
+function matchesEventStatus(paymentVerified: boolean | null, filter: EventStatusFilter) {
+  if (filter === 'verified') return paymentVerified === true;
+  if (filter === 'pending') return paymentVerified === null;
+  return true;
+}
+
+// Event-wise registrations: teams and students per event, counted on the server from saved registrations.
+function EventWiseRegistrations({ token }: { token: string }) {
+  const statistics = useQuery(api.registrations.getEventStatistics, { token });
+  const [statusFilter, setStatusFilter] = useState<EventStatusFilter>('all');
+  const [openEventKey, setOpenEventKey] = useState<string | null>(null);
+
+  const events = (statistics?.events ?? []).map((event) => {
+    const teams = event.teams.filter((team) => matchesEventStatus(team.payment_verified, statusFilter));
+    return { ...event, teams, teamCount: teams.length, studentCount: teams.reduce((sum, team) => sum + team.member_count, 0) };
+  });
+  const openEvent = events.find((event) => event.key === openEventKey) ?? null;
+
+  return (
+    <section className="admin-panel" style={{ marginBottom: 26 }}>
+      <div className="admin-panel-content">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <div className="admin-kicker admin-mono">EVENT-WISE REGISTRATIONS</div>
+            <div style={{ marginTop: 6, color: 'var(--text-dim)', fontSize: 13 }}>Teams and students per event. Click an event to see its teams and members.</div>
+          </div>
+          <div className="admin-filters">
+            {(['all', 'verified', 'pending'] as const).map((value) => (
+              <button key={value} className="admin-filter-btn admin-mono" data-active={statusFilter === value} onClick={() => setStatusFilter(value)}>
+                {value === 'all' ? 'ALL TEAMS' : value === 'verified' ? 'VERIFIED' : 'PENDING'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {statistics === undefined ? (
+          <div className="admin-empty" style={{ padding: '32px 12px' }}>Loading event statistics...</div>
+        ) : statistics === null ? null : (
+          <>
+            {statistics.truncated && (
+              <div className="admin-mono" style={{ marginTop: 14, color: 'var(--warning-accent)', fontSize: 12 }}>Showing the first 5000 registrations only.</div>
+            )}
+            <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 12 }}>
+              {events.map((event) => {
+                const isOpen = event.key === openEventKey;
+                return (
+                  <button
+                    key={event.key}
+                    type="button"
+                    className="admin-detail-card"
+                    onClick={() => setOpenEventKey(isOpen ? null : event.key)}
+                    aria-expanded={isOpen}
+                    style={{
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                      font: 'inherit',
+                      borderColor: isOpen ? 'var(--cyan-accent)' : undefined,
+                      background: isOpen ? 'rgba(0,229,255,0.06)' : undefined,
+                    }}
+                  >
+                    <div className="admin-kicker admin-mono" style={{ color: 'var(--text-dim)' }}>{event.category.toUpperCase()}{event.legacy ? ' · REMOVED EVENT' : ''}</div>
+                    <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{event.name}</div>
+                    <div style={{ display: 'flex', gap: 18, marginTop: 12 }}>
+                      <div>
+                        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: '-0.04em' }}>{event.teamCount}</div>
+                        <div className="admin-mono" style={{ color: 'var(--cyan-accent)', fontSize: 11, fontWeight: 700 }}>TEAMS</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: '-0.04em' }}>{event.studentCount}</div>
+                        <div className="admin-mono" style={{ color: 'var(--cyan-accent)', fontSize: 11, fontWeight: 700 }}>STUDENTS</div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {openEvent && (
+              <div style={{ marginTop: 18, display: 'grid', gap: 12 }}>
+                <div className="admin-mono" style={{ fontWeight: 700, fontSize: 13 }}>
+                  {openEvent.name}: {openEvent.teamCount} {openEvent.teamCount === 1 ? 'team' : 'teams'}, {openEvent.studentCount} {openEvent.studentCount === 1 ? 'student' : 'students'}
+                </div>
+                {openEvent.teams.length === 0 ? (
+                  <div className="admin-detail-card" style={{ color: 'var(--text-dim)', fontSize: 13 }}>No teams in this event for the selected filter.</div>
+                ) : (
+                  openEvent.teams.map((team, index) => {
+                    const status = getRegistrationReviewStatus({
+                      technical_event: [],
+                      is_ramco_team: team.is_ramco_team,
+                      on_spot: team.on_spot,
+                      payment_verified: team.payment_verified ?? undefined,
+                    });
+                    return (
+                      <div key={team.id} className="admin-detail-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <div>
+                            <div style={{ fontWeight: 800 }}>{index + 1}. {team.team_name}</div>
+                            <div style={{ color: 'var(--text-dim)', fontSize: 12, marginTop: 4 }}>{team.college_name}</div>
+                          </div>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <span className="admin-chip admin-mono">{team.member_count} {team.member_count === 1 ? 'STUDENT' : 'STUDENTS'}</span>
+                            {team.on_spot && <span className="admin-chip admin-mono">ON SPOT</span>}
+                            <span className="admin-chip admin-mono" style={{ color: status.color, background: status.bg, borderColor: status.border }}>{status.label}</span>
+                          </div>
+                        </div>
+                        <div className="admin-detail-grid" style={{ marginTop: 12 }}>
+                          {team.members.map((member) => (
+                            <div key={member.index}>
+                              <strong className="admin-mono">{member.index === 1 ? 'TEAM LEAD' : `MEMBER ${member.index}`}</strong>
+                              <div style={{ fontWeight: 700 }}>{member.name}</div>
+                              <div style={{ color: 'var(--text-dim)', marginTop: 4 }}>{member.college_id || 'No college ID'}</div>
+                              <div style={{ color: 'var(--text-dim)', marginTop: 2 }}>{member.phone || 'No phone'}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// Read-only data check: lists problems in saved registrations without changing anything.
+function DataIntegrityReport({ token }: { token: string }) {
+  const report = useQuery(api.registrations.getDataIntegrityReport, { token });
+  const [open, setOpen] = useState(false);
+  if (!report) return null;
+  const issueCount = report.issues.length;
+
+  return (
+    <section className="admin-panel" style={{ marginBottom: 26 }}>
+      <div className="admin-panel-content">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <div className="admin-kicker admin-mono">DATA CHECK</div>
+            <div style={{ marginTop: 6, fontWeight: 700 }}>
+              {issueCount === 0 ? `No problems found in ${report.checked_teams} ${report.checked_teams === 1 ? 'team' : 'teams'}.` : `${issueCount} ${issueCount === 1 ? 'problem' : 'problems'} found in ${report.checked_teams} ${report.checked_teams === 1 ? 'team' : 'teams'}.`}
+            </div>
+            <div style={{ marginTop: 4, color: 'var(--text-dim)', fontSize: 13 }}>Checks team sizes, events, students listed in more than one team, and transaction IDs or payment screenshots used by more than one team. Nothing is changed automatically.</div>
+          </div>
+          {issueCount > 0 && (
+            <button className="admin-filter-btn admin-mono" data-active={open} onClick={() => setOpen((value) => !value)}>
+              {open ? 'HIDE DETAILS' : 'SHOW DETAILS'}
+            </button>
+          )}
+        </div>
+        {open && issueCount > 0 && (
+          <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
+            {report.issues.map((issue, index) => (
+              <div key={`${issue.type}-${index}`} className="admin-detail-card">
+                <div className="admin-mono" style={{ color: 'var(--warning-accent)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase' }}>{issue.type}</div>
+                <div style={{ fontWeight: 700, marginTop: 6 }}>{issue.teams.join(', ')}</div>
+                <div style={{ color: 'var(--text-dim)', fontSize: 13, marginTop: 4 }}>{issue.detail}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token: string; onLogout: () => void }) {
+  const registrations = useQuery(api.registrations.getAllRegistrations, { token });
   const verifyPayment = useMutation(api.registrations.verifyPayment);
   const deleteRegistration = useMutation(api.registrations.deleteRegistration);
   const [search, setSearch] = useState('');
@@ -1885,6 +2099,11 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
   const [editReg, setEditReg] = useState<Reg | null>(null);
   const [verifyingId, setVerifyingId] = useState<Id<'registrations'> | null>(null);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+
+  // The server returns null when the login session is missing or expired.
+  useEffect(() => {
+    if (registrations === null) onLogout();
+  }, [registrations, onLogout]);
 
   const items = registrations ?? [];
   const normalizedSearch = search.trim().toLowerCase();
@@ -1921,7 +2140,12 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
 
   const handleDelete = async (id: Id<'registrations'>) => {
     if (!confirm('Delete this registration? This cannot be undone.')) return;
-    await deleteRegistration({ id });
+    try {
+      await deleteRegistration({ id, token });
+    } catch (err) {
+      setToast({ msg: getAdminErrorMessage(err, 'Delete failed.'), ok: false });
+      setTimeout(() => setToast(null), 4000);
+    }
   };
 
   const handleVerify = async (id: Id<'registrations'>, verified: boolean) => {
@@ -1929,10 +2153,10 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
     if (!confirm(`${label} this team? An email will be sent to all listed team members.`)) return;
     setVerifyingId(id);
     try {
-      await verifyPayment({ id, verified });
-      setToast({ msg: `Team ${verified ? 'verified' : 'rejected'} — email sent to all listed members.`, ok: true });
+      await verifyPayment({ id, verified, token });
+      setToast({ msg: `Team ${verified ? 'verified' : 'rejected'}.`, ok: true });
     } catch (err) {
-      setToast({ msg: err instanceof Error ? err.message : 'Action failed.', ok: false });
+      setToast({ msg: getAdminErrorMessage(err, 'Action failed.'), ok: false });
     } finally {
       setVerifyingId(null);
       setTimeout(() => setToast(null), 4000);
@@ -1986,7 +2210,7 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
 
     try {
       setToast({ msg: 'Generating Statistics PDF...', ok: true });
-      const pdfContent = await buildStatsPdfContent(registrations);
+      const pdfContent = await buildStatsPdfContent(items);
       const pdfBlob = new Blob([pdfContent], { type: 'application/pdf' });
       const objectUrl = window.URL.createObjectURL(pdfBlob);
       const downloadLink = document.createElement('a');
@@ -2011,6 +2235,7 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
   };
 
   return (
+    <AdminTokenContext.Provider value={token}>
     <div className="admin-shell">
       <AdminThemeStyles />
 
@@ -2089,6 +2314,9 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
           <MetricCard label="INTERNAL COLLEGE" value={String(stats.internalCollegeTeams)} detail={`${stats.internalCollegeMembers} MEMBERS`} subcopy="Teams from RIT internal registrations." />
         </section>
 
+        <EventWiseRegistrations token={token} />
+        <DataIntegrityReport token={token} />
+
         <section className="admin-toolbar">
           <input className="admin-search" placeholder="Search any column: team, college, members, email, phone, events, transaction, on spot, date..." value={search} onChange={(event) => setSearch(event.target.value)} />
           <div style={{ display: 'grid', gap: 10, justifyItems: 'end' }}>
@@ -2150,28 +2378,35 @@ function AdminPage({ adminEmail, onLogout }: { adminEmail: string; onLogout: () 
 
       {editReg && <EditModal reg={editReg} onClose={() => setEditReg(null)} />}
     </div>
+    </AdminTokenContext.Provider>
   );
 }
 
 export default function AdminRoot() {
-  const adminEmail = useSyncExternalStore(
+  const adminSessionRaw = useSyncExternalStore(
     subscribeToAdminSession,
     getAdminSessionSnapshot,
     getAdminSessionServerSnapshot
   );
 
-  const handleLogin = (email: string) => {
-    window.localStorage.setItem(SESSION_KEY, email);
+  const convex = useConvex();
+  // A saved login from before session tokens (email only) is treated as logged out.
+  const session = adminSessionRaw ? parseAdminSession(adminSessionRaw) : null;
+
+  const handleLogin = (nextSession: AdminSession) => {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
     emitAdminSessionChange();
   };
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
+    const saved = parseAdminSession(window.localStorage.getItem(SESSION_KEY) || '');
     window.localStorage.removeItem(SESSION_KEY);
     emitAdminSessionChange();
-  };
+    if (saved) void convex.mutation(api.registrations.logoutSession, { token: saved.token }).catch(() => undefined);
+  }, [convex]);
 
-  if (adminEmail === null) return <AdminBootPage />;
-  if (!adminEmail) return <LoginPage onLogin={handleLogin} />;
+  if (adminSessionRaw === null) return <AdminBootPage />;
+  if (!session) return <LoginPage onLogin={handleLogin} />;
 
-  return <AdminPage adminEmail={adminEmail} onLogout={handleLogout} />;
+  return <AdminPage adminEmail={session.email} token={session.token} onLogout={handleLogout} />;
 }

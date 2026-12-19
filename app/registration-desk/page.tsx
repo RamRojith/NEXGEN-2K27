@@ -4,6 +4,7 @@
 import Image from 'next/image';
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useState } from 'react';
 import { useConvex, useMutation } from 'convex/react';
+import { ConvexError } from 'convex/values';
 import { api } from '@/convex/_generated/api';
 import { sha256 } from '@/lib/sha256';
 
@@ -35,13 +36,28 @@ type DeskForm = {
 };
 
 const SESSION_KEY = 'nexgen_registration_desk_session';
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again.';
+
+type DeskSession = { token: string; email: string };
+
+function readDeskSession(): DeskSession | null {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(SESSION_KEY) || '') as Partial<DeskSession>;
+    return typeof parsed.token === 'string' && typeof parsed.email === 'string' ? { token: parsed.token, email: parsed.email } : null;
+  } catch {
+    return null;
+  }
+}
+
+function getDeskErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof ConvexError && typeof error.data === 'string') return error.data;
+  return error instanceof Error ? error.message : fallback;
+}
 const DESK_EMAIL = 'registration@nexgenai.com';
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
 const ON_SPOT_FEE_PER_MEMBER = 450;
-const TECH_A = ['Paper Presentation', 'Project Expo'];
-const TECH_B = ['Duo Leveling', 'Pixel Craft 2050'];
-const NONTECH_A = ['Treasure Hunt', 'Auction Arena'];
-const NONTECH_B = ['Food Frenzy', 'Cursed Crown'];
+const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
+const NONTECH_EVENTS = ['Treasure Hunt', 'Auction Arena', 'Food Frenzy', 'Cursed Crown'];
 
 const INITIAL_FORM: DeskForm = {
   team_name: '',
@@ -70,10 +86,8 @@ const INITIAL_FORM: DeskForm = {
   optional_events: [],
 };
 
-const toggleSingleOptionFromGroup = (current: string[], group: string[], value: string) =>
-  current.includes(value)
-    ? current.filter((item) => item !== value)
-    : [...current.filter((item) => !group.includes(item)), value];
+const toggleOption = (current: string[], value: string) =>
+  current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
 
 const memberBlockComplete = (values: string[]) => values.every((value) => value.trim().length > 0);
 
@@ -304,7 +318,8 @@ export default function RegistrationDeskPage() {
   const submitOnSpot = useMutation(api.registrations.submitOnSpotRegistration);
   const [ready, setReady] = useState(false);
   const [bootError, setBootError] = useState('');
-  const [sessionEmail, setSessionEmail] = useState('');
+  const [session, setSession] = useState<DeskSession | null>(null);
+  const sessionEmail = session?.email ?? '';
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
@@ -322,8 +337,12 @@ export default function RegistrationDeskPage() {
     void (async () => {
       try {
         await ensureDesk({});
+        // Keep a saved login only if the server still accepts its session token.
+        const saved = readDeskSession();
+        const valid = saved ? await convex.query(api.registrations.validateStaffSession, { token: saved.token, role: 'desk' }) : null;
+        if (!valid) window.localStorage.removeItem(SESSION_KEY);
         if (!cancelled) {
-          setSessionEmail(window.localStorage.getItem(SESSION_KEY) || '');
+          setSession(valid && saved ? saved : null);
           setReady(true);
         }
       } catch (error) {
@@ -334,7 +353,7 @@ export default function RegistrationDeskPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [ensureDesk]);
+  }, [convex, ensureDesk]);
 
   const preview = useMemo(() => {
     const member2 = memberBlockComplete([form.member_2_name, form.member_2_college_id, form.member_2_email, form.member_2_phone]);
@@ -362,7 +381,7 @@ export default function RegistrationDeskPage() {
     setLoggingIn(true);
     setLoginError('');
     try {
-      const account = await convex.query(api.registrations.registrationDeskLogin, {
+      const account = await convex.mutation(api.registrations.registrationDeskLogin, {
         email: DESK_EMAIL,
         password_hash: await sha256(password),
       });
@@ -370,8 +389,9 @@ export default function RegistrationDeskPage() {
         setLoginError('Invalid registration desk password.');
         return;
       }
-      window.localStorage.setItem(SESSION_KEY, account.email);
-      setSessionEmail(account.email);
+      const nextSession = { token: account.token, email: account.email };
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
+      setSession(nextSession);
       setPassword('');
     } catch {
       setLoginError('Login failed. Please try again.');
@@ -399,15 +419,16 @@ export default function RegistrationDeskPage() {
     if (preview.member4 && !preview.member3) return setStatus({ type: 'err', message: 'Add Member 3 before Member 4.', loading: false });
     if (!form.is_ramco_team && !form.payment_id.trim()) return setStatus({ type: 'err', message: 'Transaction ID is required after scan-and-pay.', loading: false });
     if (form.technical_event.length !== 1)
-      return setStatus({ type: 'err', message: form.technical_event.length > 1 ? 'Selecting 2 Technical Events is not allowed. Select exactly 1 Technical Event.' : 'Select 1 Technical Event and 1 Non-Technical Event.', loading: false });
-    if (form.non_technical_event.length !== 1)
-      return setStatus({ type: 'err', message: 'Select 1 Technical Event and 1 Non-Technical Event.', loading: false });
+      return setStatus({ type: 'err', message: 'Select exactly 1 Technical Event.', loading: false });
+    if (form.non_technical_event.length < 1)
+      return setStatus({ type: 'err', message: 'Select at least 1 Non-Technical Event.', loading: false });
 
     setStatus({ type: '', message: 'Saving on-spot registration...', loading: true });
     try {
       const college = form.is_ramco_team ? RAMCO_COLLEGE_NAME : form.college_name.trim();
       const paymentId = form.is_ramco_team ? undefined : form.payment_id.trim();
       await submitOnSpot({
+        token: session?.token ?? '',
         team_name: form.team_name.trim(),
         college_name: college,
         accommodation_required: form.accommodation_required,
@@ -444,7 +465,13 @@ export default function RegistrationDeskPage() {
       setForm(INITIAL_FORM);
       setStatus({ type: 'ok', message: 'On-spot team saved successfully with payment details.', loading: false });
     } catch (error) {
-      setStatus({ type: 'err', message: error instanceof Error ? error.message : 'Failed to save team.', loading: false });
+      const message = getDeskErrorMessage(error, 'Failed to save team.');
+      if (message === SESSION_EXPIRED_MESSAGE) {
+        window.localStorage.removeItem(SESSION_KEY);
+        setSession(null);
+        setLoginError(message);
+      }
+      setStatus({ type: 'err', message, loading: false });
     }
   };
 
@@ -514,8 +541,9 @@ export default function RegistrationDeskPage() {
               className="desk-button desk-mono"
               type="button"
               onClick={() => {
+                if (session) void convex.mutation(api.registrations.logoutSession, { token: session.token }).catch(() => undefined);
                 window.localStorage.removeItem(SESSION_KEY);
-                setSessionEmail('');
+                setSession(null);
               }}
             >
               LOG OUT
@@ -587,7 +615,7 @@ export default function RegistrationDeskPage() {
                 <p className="desk-small">
                   {form.is_ramco_team
                     ? 'Ramco teams remain fee waived at the desk.'
-                    : `On-spot fee is Rs. ${ON_SPOT_FEE_PER_MEMBER} per member.`}
+                    : `On-spot fee is Rs. ${ON_SPOT_FEE_PER_MEMBER} per member and covers all selected events.`}
                 </p>
               </div>
 
@@ -600,36 +628,20 @@ export default function RegistrationDeskPage() {
 
             <div className="desk-card">
               <div className="desk-kicker desk-mono">Event Selection</div>
-              <p className="desk-copy">Select 1 Technical Event and 1 Non-Technical Event. Selecting 2 Technical Events is not allowed.</p>
+              <p className="desk-copy">Select only 1 Technical Event. You can select 1 or more Non-Technical Events.</p>
               <div className="desk-section" style={{ marginTop: 16 }}>
-                <h3 className="desk-section-title desk-mono">Technical Core A</h3>
+                <h3 className="desk-section-title desk-mono">Technical Events</h3>
                 <div className="desk-chip-row">
-                  {TECH_A.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, technical_event: toggleSingleOptionFromGroup(prev.technical_event, TECH_A, event) }))}>{event}</button>
+                  {TECH_EVENTS.map((event) => (
+                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, technical_event: prev.technical_event.includes(event) ? [] : [event] }))}>{event}</button>
                   ))}
                 </div>
               </div>
               <div className="desk-section">
-                <h3 className="desk-section-title desk-mono">Technical Core B</h3>
+                <h3 className="desk-section-title desk-mono">Non-Technical Events</h3>
                 <div className="desk-chip-row">
-                  {TECH_B.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, technical_event: toggleSingleOptionFromGroup(prev.technical_event, TECH_B, event) }))}>{event}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="desk-section">
-                <h3 className="desk-section-title desk-mono">Non-Technical Core A</h3>
-                <div className="desk-chip-row">
-                  {NONTECH_A.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleSingleOptionFromGroup(prev.non_technical_event, NONTECH_A, event) }))}>{event}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="desk-section">
-                <h3 className="desk-section-title desk-mono">Non-Technical Core B</h3>
-                <div className="desk-chip-row">
-                  {NONTECH_B.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleSingleOptionFromGroup(prev.non_technical_event, NONTECH_B, event) }))}>{event}</button>
+                  {NONTECH_EVENTS.map((event) => (
+                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }))}>{event}</button>
                   ))}
                 </div>
               </div>
