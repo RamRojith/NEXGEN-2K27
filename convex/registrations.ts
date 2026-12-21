@@ -1,15 +1,35 @@
-import { internalMutation, mutation, query, type DatabaseReader, type DatabaseWriter, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type DatabaseReader, type DatabaseWriter, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 
 const normalizeTeamName = (teamName: string) =>
   teamName.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// Events offered to new registrations (these values are stored in the database).
-const TECHNICAL_EVENT_OPTIONS = ["Paper Presentation", "Project Expo", "Duo Leveling"];
+// Events offered to new registrations, stored under the names shown on the website.
+const TECHNICAL_EVENT_OPTIONS = ["HACKXPRESS", "PROJECT EXPO", "GLITCH HUNTERS"];
 // Older registrations may still hold the removed "Pixel Craft 2050" event; admin edits accept it.
 const LEGACY_TECHNICAL_EVENT_OPTIONS = [...TECHNICAL_EVENT_OPTIONS, "Pixel Craft 2050"];
-const NON_TECHNICAL_EVENT_OPTIONS = ["Treasure Hunt", "Auction Arena", "Food Frenzy", "Cursed Crown"];
+const NON_TECHNICAL_EVENT_OPTIONS = ["MYSTIQUE", "PIXEL BLEND", "FRAME FLIX", "FUN FRENZY"];
+
+// Earlier event names -> current names. Old values sent in (or still stored) are converted.
+const OLD_EVENT_NAMES: Record<string, string> = {
+  "Paper Presentation": "HACKXPRESS",
+  "Project Expo": "PROJECT EXPO",
+  "Duo Leveling": "GLITCH HUNTERS",
+  "Treasure Hunt": "MYSTIQUE",
+  "Food Frenzy": "PIXEL BLEND",
+  "Cursed Crown": "FRAME FLIX",
+  "Auction Arena": "FUN FRENZY",
+};
+const toCurrentEventNames = (events: string[]) => events.map((event) => OLD_EVENT_NAMES[event] ?? event);
+const withCurrentEventNames = <T extends { technical_event: string[]; non_technical_event: string[]; optional_events: string[] }>(
+  args: T
+): T => ({
+  ...args,
+  technical_event: toCurrentEventNames(args.technical_event),
+  non_technical_event: toCurrentEventNames(args.non_technical_event),
+  optional_events: toCurrentEventNames(args.optional_events),
+});
 
 const hasNoDuplicates = (events: string[]) => new Set(events).size === events.length;
 
@@ -399,15 +419,10 @@ const assertValidImageUpload = async (ctx: MutationCtx, storageId: Id<"_storage"
 };
 
 // ─── Event names and admin reports ────────────────────────────────────────────
-// Site names for the stored event values, in the order shown on the site.
+// Events in the order shown on the site.
 const EVENT_CATALOG: Array<{ key: string; name: string; category: "Technical" | "Non-Technical" }> = [
-  { key: "Paper Presentation", name: "HACKXPRESS", category: "Technical" },
-  { key: "Project Expo", name: "PROJECT EXPO", category: "Technical" },
-  { key: "Duo Leveling", name: "GLITCH HUNTERS", category: "Technical" },
-  { key: "Treasure Hunt", name: "MYSTIQUE", category: "Non-Technical" },
-  { key: "Food Frenzy", name: "PIXEL BLEND", category: "Non-Technical" },
-  { key: "Cursed Crown", name: "FRAME FLIX", category: "Non-Technical" },
-  { key: "Auction Arena", name: "FUN FRENZY", category: "Non-Technical" },
+  ...TECHNICAL_EVENT_OPTIONS.map((name) => ({ key: name, name, category: "Technical" as const })),
+  ...NON_TECHNICAL_EVENT_OPTIONS.map((name) => ({ key: name, name, category: "Non-Technical" as const })),
 ];
 // Upper bound on registrations read by one admin report.
 const MAX_REGISTRATIONS_READ = 5000;
@@ -458,7 +473,7 @@ export const submitRegistration = mutation({
     if (paymentRequired && !args.payment_proof_storage_id) {
       throw new Error("Payment proof screenshot is required.");
     }
-    const { teamMemberCount, ...normalizedArgs } = normalizeAndValidateTeamMembers(args);
+    const { teamMemberCount, ...normalizedArgs } = normalizeAndValidateTeamMembers(withCurrentEventNames(args));
     const normalizedCollegeName = isRamcoTeam ? RAMCO_COLLEGE_NAME : normalizedArgs.college_name;
     const { normalizedTeamName, registration: existing } = await findRegistrationByTeamName(ctx.db, normalizedArgs.team_name);
     if (existing) throw new Error("A team with this name is already registered. Please use a different team name.");
@@ -523,7 +538,7 @@ export const submitOnSpotRegistration = mutation({
     const transactionHashId = isRamcoTeam
       ? undefined
       : normalizeTransactionHashId(args.transaction_hash_id);
-    const { teamMemberCount, ...normalizedArgs } = normalizeAndValidateTeamMembers(args);
+    const { teamMemberCount, ...normalizedArgs } = normalizeAndValidateTeamMembers(withCurrentEventNames(args));
     const normalizedCollegeName = isRamcoTeam ? RAMCO_COLLEGE_NAME : normalizedArgs.college_name;
     const { normalizedTeamName, registration: existing } = await findRegistrationByTeamName(ctx.db, normalizedArgs.team_name);
     if (existing) throw new Error("A team with this name is already registered. Please use a different team name.");
@@ -588,7 +603,7 @@ export const updateRegistration = mutation({
     if (!current) throw new Error("Registration not found.");
 
     // Admin edits still accept older single-member teams; new registrations require MIN_TEAM_MEMBERS.
-    const { id, teamMemberCount, ...normalizedFields } = normalizeAndValidateTeamMembers(args, LEAD_MEMBER_COUNT);
+    const { id, teamMemberCount, ...normalizedFields } = normalizeAndValidateTeamMembers(withCurrentEventNames(args), LEAD_MEMBER_COUNT);
     const isRamcoTeam = normalizedFields.is_ramco_team ?? current.is_ramco_team ?? false;
     const isOnSpot = normalizedFields.on_spot ?? current.on_spot ?? false;
     const paymentRequired = requiresPaymentForRegistration(isRamcoTeam, isOnSpot);
@@ -636,7 +651,8 @@ export const deleteRegistration = mutation({
       reg?.member_4_id_card_storage_id,
     ];
     for (const storageId of storedFiles) {
-      if (storageId) await ctx.storage.delete(storageId);
+      // Skip files that are already gone, so the registration can still be deleted.
+      if (storageId && (await ctx.db.system.get("_storage", storageId))) await ctx.storage.delete(storageId);
     }
     await ctx.db.delete(args.id);
   },
@@ -805,7 +821,7 @@ export const getEventStatistics = query({
         members,
       };
       // A Set so a team is never counted twice for the same event.
-      for (const eventKey of new Set([...reg.technical_event, ...reg.non_technical_event])) {
+      for (const eventKey of new Set(toCurrentEventNames([...reg.technical_event, ...reg.non_technical_event]))) {
         let entry = events.get(eventKey);
         if (!entry) {
           entry = {
@@ -829,6 +845,60 @@ export const getEventStatistics = query({
         participant_count: entry.teams.reduce((sum, team) => sum + team.member_count, 0),
       })),
     };
+  },
+});
+
+// Event-wise name list for the Convex dashboard (Functions > registrations:eventWiseNameList > Run).
+// Internal, so the website cannot call it. verifiedOnly: true lists only verified teams.
+export const eventWiseNameList = internalQuery({
+  args: { verifiedOnly: v.optional(v.boolean()) },
+  handler: async (ctx, args) => {
+    const registrations = await ctx.db.query("registrations").order("asc").take(MAX_REGISTRATIONS_READ);
+    type ListedTeam = { team: string; college: string; status: string; members: string[] };
+    const lists = new Map<string, ListedTeam[]>(EVENT_CATALOG.map((event) => [event.name, []]));
+    for (const reg of registrations) {
+      if (args.verifiedOnly === true && reg.payment_verified !== true) continue;
+      const team: ListedTeam = {
+        team: reg.team_name,
+        college: reg.college_name,
+        status: reg.payment_verified === true ? "Verified" : reg.payment_verified === false ? "Rejected" : "Pending",
+        members: getTeamMembers(reg).map((member) => `${member.name} (${member.collegeId})`),
+      };
+      for (const event of new Set(toCurrentEventNames([...reg.technical_event, ...reg.non_technical_event]))) {
+        const teams = lists.get(event) ?? [];
+        teams.push(team);
+        lists.set(event, teams);
+      }
+    }
+    return [...lists].map(([event, teams]) => ({
+      event,
+      team_count: teams.length,
+      student_count: teams.reduce((sum, team) => sum + team.members.length, 0),
+      teams,
+    }));
+  },
+});
+
+// One-off: rewrites stored event names to the current website names.
+// Run: npx convex run registrations:renameStoredEvents (add --prod for the live deployment).
+export const renameStoredEvents = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    let updated = 0;
+    for await (const reg of ctx.db.query("registrations")) {
+      const renamed = withCurrentEventNames(reg);
+      const changed = (["technical_event", "non_technical_event", "optional_events"] as const).some(
+        (field) => renamed[field].join("|") !== reg[field].join("|")
+      );
+      if (!changed) continue;
+      await ctx.db.patch(reg._id, {
+        technical_event: renamed.technical_event,
+        non_technical_event: renamed.non_technical_event,
+        optional_events: renamed.optional_events,
+      });
+      updated += 1;
+    }
+    return { updated };
   },
 });
 

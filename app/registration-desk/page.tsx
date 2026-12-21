@@ -56,8 +56,8 @@ function getDeskErrorMessage(error: unknown, fallback: string) {
 const DESK_EMAIL = 'registration@nexgenai.com';
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
 const ON_SPOT_FEE_PER_MEMBER = 450;
-const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
-const NONTECH_EVENTS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
+const TECH_EVENTS = ['HACKXPRESS', 'PROJECT EXPO', 'GLITCH HUNTERS'];
+const NONTECH_EVENTS = ['MYSTIQUE', 'PIXEL BLEND', 'FRAME FLIX', 'FUN FRENZY'];
 
 const INITIAL_FORM: DeskForm = {
   team_name: '',

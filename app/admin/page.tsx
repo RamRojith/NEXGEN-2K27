@@ -47,10 +47,10 @@ type Reg = {
   created_at: number;
 };
 
-const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
+const TECH_EVENTS = ['HACKXPRESS', 'PROJECT EXPO', 'GLITCH HUNTERS'];
 // Removed event; shown in the edit form only for older teams that still have it.
 const LEGACY_TECH_EVENT = 'Pixel Craft 2050';
-const NONTECH_EVENTS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
+const NONTECH_EVENTS = ['MYSTIQUE', 'PIXEL BLEND', 'FRAME FLIX', 'FUN FRENZY'];
 const SESSION_KEY = 'nexgen_admin_session';
 const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', {
   day: '2-digit',
@@ -245,7 +245,7 @@ function getAcceptedEventSections(registrations: Reg[]) {
       return;
     }
 
-    selectedEvents.forEach((eventName) => {
+    selectedEvents.map(getEventDisplayName).forEach((eventName) => {
       const rows = grouped.get(eventName) || [];
       members.forEach((member) => {
         rows.push({
@@ -265,7 +265,7 @@ function getAcceptedEventSections(registrations: Reg[]) {
   ];
 
   return orderedEvents.map((eventName) => ({
-    eventName: getEventDisplayName(eventName),
+    eventName,
     rows: (grouped.get(eventName) || []).map((row, index) => ({
       serial: index + 1,
       ...row,
@@ -1346,7 +1346,13 @@ function ActionBtn({ label, onClick, tone = 'default', disabled = false }: { lab
 function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
   const update = useMutation(api.registrations.updateRegistration);
   const token = useContext(AdminTokenContext);
-  const [form, setForm] = useState({ ...reg });
+  // Older records may hold earlier event names; edit them under the current names.
+  const [form, setForm] = useState({
+    ...reg,
+    technical_event: reg.technical_event.map(getEventDisplayName),
+    non_technical_event: reg.non_technical_event.map(getEventDisplayName),
+    optional_events: reg.optional_events.map(getEventDisplayName),
+  });
   const [saving, setSaving] = useState(false);
   const paymentRequired = requiresPaymentForEvents(form.technical_event, form.is_ramco_team === true, form.on_spot === true);
   const eventSelectionError = validateEventSelection(form.technical_event, form.non_technical_event);

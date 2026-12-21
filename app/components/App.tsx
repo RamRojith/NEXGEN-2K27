@@ -2305,8 +2305,8 @@ interface RegistrationSuccessSummary {
   registration_fee_total: number;
 }
 
-const TECHNICAL_EVENT_OPTIONS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
-const NON_TECHNICAL_EVENT_OPTIONS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
+const TECHNICAL_EVENT_OPTIONS = ['HACKXPRESS', 'PROJECT EXPO', 'GLITCH HUNTERS'];
+const NON_TECHNICAL_EVENT_OPTIONS = ['MYSTIQUE', 'PIXEL BLEND', 'FRAME FLIX', 'FUN FRENZY'];
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
 const LEAD_MEMBER_COUNT = 1; // Member 1 is always present
 const MIN_TEAM_MEMBERS = 2;
