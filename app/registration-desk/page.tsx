@@ -1,7 +1,6 @@
 'use client';
 'use client';
 
-import Image from 'next/image';
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useState } from 'react';
 import { useConvex, useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
@@ -202,64 +201,6 @@ function DeskStyles() {
       .desk-status.ok { color: #00e5ff; border-color: rgba(0,229,255,0.24); background: rgba(0,229,255,0.08); }
       .desk-metric { font-size: 32px; font-weight: 900; letter-spacing: -.05em; margin-top: 10px; }
       .desk-small { margin-top: 8px; color: #94a3b8; font-size: 12px; line-height: 1.65; }
-      .desk-payment {
-        display: grid;
-        grid-template-columns: 132px minmax(0, 1fr);
-        gap: 14px;
-        align-items: center;
-      }
-      .desk-qr-shell {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 10px;
-        border-radius: 18px;
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(116,231,255,0.14);
-        cursor: zoom-in;
-        transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-      }
-      .desk-qr-shell:hover { transform: translateY(-1px); border-color: rgba(0,229,255,0.28); box-shadow: 0 10px 24px rgba(0,0,0,0.22); }
-      .desk-qr {
-        width: 130px;
-        height: 130px;
-        border-radius: 14px;
-        border: 2px solid rgba(116,231,255,0.35);
-      }
-      .desk-qr-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        background: rgba(2, 6, 23, 0.9);
-        backdrop-filter: blur(10px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      }
-      .desk-qr-modal {
-        width: min(92vw, 520px);
-        border-radius: 24px;
-        border: 1px solid rgba(116,231,255,0.22);
-        background: rgba(10,18,44,0.98);
-        box-shadow: 0 24px 70px rgba(0,0,0,0.36);
-        padding: 22px;
-      }
-      .desk-qr-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 16px;
-      }
-      .desk-qr-image-large {
-        width: min(100%, 360px);
-        height: auto;
-        display: block;
-        margin: 0 auto;
-        border-radius: 20px;
-        border: 2px solid rgba(116,231,255,0.35);
-      }
       .desk-sidebar-stack { display: grid; gap: 14px; grid-auto-rows: min-content; }
       .desk-sidebar-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .desk-sticky { position: sticky; top: 14px; }
@@ -273,7 +214,7 @@ function DeskStyles() {
       .desk-login-card { width: 100%; max-width: 540px; }
       @media (max-width: 1380px) { .desk-layout { grid-template-columns: minmax(0, 1.45fr) minmax(360px, .95fr); } }
       @media (max-width: 1180px) { .desk-layout, .desk-duo-grid, .desk-sidebar-top { grid-template-columns: 1fr; min-height: auto; } .desk-scroll { height: auto; overflow: visible; } .desk-sticky { position: static; } }
-      @media (max-width: 980px) { .desk-grid, .desk-payment, .desk-member-grid { grid-template-columns: 1fr; } .desk-container { width: min(100%, calc(100vw - 20px)); } }
+      @media (max-width: 980px) { .desk-grid, .desk-member-grid { grid-template-columns: 1fr; } .desk-container { width: min(100%, calc(100vw - 20px)); } }
     `}</style>
   );
 }
@@ -325,7 +266,6 @@ export default function RegistrationDeskPage() {
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [form, setForm] = useState<DeskForm>(INITIAL_FORM);
-  const [qrPopupOpen, setQrPopupOpen] = useState(false);
   const [status, setStatus] = useState<{ type: '' | 'err' | 'ok'; message: string; loading: boolean }>({
     type: '',
     message: '',
@@ -649,7 +589,7 @@ export default function RegistrationDeskPage() {
             </div>
 
             <div className="desk-card">
-              <div className="desk-kicker desk-mono">Scan And Pay</div>
+              <div className="desk-kicker desk-mono">Payment</div>
               {form.is_ramco_team ? (
                 <div className="desk-section" style={{ marginTop: 16 }}>
                   <h3 className="desk-section-title desk-mono">Payment Waived</h3>
@@ -658,27 +598,9 @@ export default function RegistrationDeskPage() {
               ) : (
                 <>
                   <div className="desk-section" style={{ marginTop: 16 }}>
-                    <div className="desk-payment">
-                      <div
-                        className="desk-qr-shell"
-                        onClick={() => setQrPopupOpen(true)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            setQrPopupOpen(true);
-                          }
-                        }}
-                      >
-                        <Image src="/payment-qr.jpeg" alt="Payment QR" width={130} height={130} className="desk-qr" />
-                      </div>
-                      <div>
-                        <h3 className="desk-section-title desk-mono" style={{ marginBottom: 8 }}>UPI Payment</h3>
-                        <p className="desk-copy">Use this QR for the full team payment. Click the image to open it larger for scanning.</p>
-                        <p className="desk-small">Current payable: Rs. {preview.total} for {preview.members} member(s).</p>
-                      </div>
-                    </div>
+                    <h3 className="desk-section-title desk-mono" style={{ marginBottom: 8 }}>Team Payment</h3>
+                    <p className="desk-copy">Collect the full team payment and enter its transaction ID below.</p>
+                    <p className="desk-small">Current payable: Rs. {preview.total} for {preview.members} member(s).</p>
                   </div>
                   <div className="desk-section">
                     <DeskField label="Transaction ID / UTR" name="payment_id" value={form.payment_id} onChange={handleInput} required placeholder="Enter transaction reference number" />
@@ -701,26 +623,6 @@ export default function RegistrationDeskPage() {
           </div>
         </div>
       </div>
-
-      {qrPopupOpen && (
-        <div className="desk-qr-overlay" onClick={() => setQrPopupOpen(false)}>
-          <div className="desk-qr-modal" onClick={(event) => event.stopPropagation()}>
-            <div className="desk-qr-head">
-              <div>
-                <div className="desk-kicker desk-mono">SCAN AND PAY</div>
-                <div style={{ fontSize: 24, fontWeight: 800, marginTop: 8 }}>UPI QR Code</div>
-                <p className="desk-small" style={{ marginTop: 8 }}>
-                  Scan this code to pay Rs. {preview.total} for {preview.members} member(s).
-                </p>
-              </div>
-              <button className="desk-button desk-mono" type="button" onClick={() => setQrPopupOpen(false)}>
-                CLOSE
-              </button>
-            </div>
-            <Image src="/payment-qr.jpeg" alt="Zoomed payment QR" width={360} height={360} className="desk-qr-image-large" />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
