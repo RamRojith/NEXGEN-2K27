@@ -16,22 +16,27 @@ type ProtocolPageProps = {
   }>;
 };
 
+// Old event page addresses forward to the current ones, so shared links keep working.
+const OLD_EVENT_SLUGS = new Map<string, string>([
+  ['paper-presentation', 'hackxpress'],
+  ['duo-leveling', 'glitch-hunters'],
+  ['treasure-hunt', 'mystique'],
+  ['food-frenzy', 'pixel-blend'],
+  ['cursed-crown', 'frame-flix'],
+  ['auction-arena', 'fun-frenzy'],
+  ['ipl-auction', 'fun-frenzy'],
+  ['chess-tournament', 'frame-flix'],
+  ['problem-solving', 'glitch-hunters'],
+  ['weird-food', 'pixel-blend'],
+]);
+
 export async function generateStaticParams() {
   return eventProtocols.map((protocol) => ({ slug: protocol.slug }));
 }
 
 export async function generateMetadata({ params }: ProtocolPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const normalizedSlug =
-    slug === 'ipl-auction'
-      ? 'auction-arena'
-      : slug === 'chess-tournament'
-        ? 'cursed-crown'
-        : slug === 'problem-solving'
-          ? 'duo-leveling'
-          : slug === 'weird-food'
-            ? 'food-frenzy'
-            : slug;
+  const normalizedSlug = OLD_EVENT_SLUGS.get(slug) ?? slug;
   const protocol = getEventProtocol(normalizedSlug);
 
   if (!protocol) {
@@ -49,20 +54,9 @@ export async function generateMetadata({ params }: ProtocolPageProps): Promise<M
 export default async function ProtocolPage({ params }: ProtocolPageProps) {
   const { slug } = await params;
 
-  if (slug === 'ipl-auction') {
-    redirect('/protocol/auction-arena');
-  }
-
-  if (slug === 'chess-tournament') {
-    redirect('/protocol/cursed-crown');
-  }
-
-  if (slug === 'problem-solving') {
-    redirect('/protocol/duo-leveling');
-  }
-
-  if (slug === 'weird-food') {
-    redirect('/protocol/food-frenzy');
+  const currentSlug = OLD_EVENT_SLUGS.get(slug);
+  if (currentSlug) {
+    redirect(`/protocol/${currentSlug}`);
   }
 
   const protocol = getEventProtocol(slug);

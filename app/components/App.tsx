@@ -1921,7 +1921,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">HACKXPRESS</h3>
                   <p className="event-card-tagline">Showcase cutting edge research in dynamic presentation. Registration fee applies for this event.</p>
-                  <Link href="/protocol/paper-presentation" className="event-card-btn">
+                  <Link href="/protocol/hackxpress" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>
@@ -1945,7 +1945,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">GLITCH HUNTERS</h3>
                   <p className="event-card-tagline">Clear paired challenge rounds with speed, logic, and tight team coordination.</p>
-                  <Link href="/protocol/duo-leveling" className="event-card-btn">
+                  <Link href="/protocol/glitch-hunters" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>
@@ -1968,7 +1968,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">MYSTIQUE</h3>
                   <p className="event-card-tagline">Unleash your inner detective with creative sparks on campus.</p>
-                  <Link href="/protocol/treasure-hunt" className="event-card-btn">
+                  <Link href="/protocol/mystique" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>
@@ -1980,7 +1980,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">PIXEL BLEND</h3>
                   <p className="event-card-tagline">Capture the Colour. Create the Collage!</p>
-                  <Link href="/protocol/food-frenzy" className="event-card-btn">
+                  <Link href="/protocol/pixel-blend" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>
@@ -1992,7 +1992,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">FRAME FLIX</h3>
                   <p className="event-card-tagline">Capture. Create. Inspire!</p>
-                  <Link href="/protocol/cursed-crown" className="event-card-btn">
+                  <Link href="/protocol/frame-flix" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>
@@ -2004,7 +2004,7 @@ export default function App() {
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">FUN FRENZY</h3>
                   <p className="event-card-tagline">Clear the IPL quiz, build a legal squad, and battle through online rounds.</p>
-                  <Link href="/protocol/auction-arena" className="event-card-btn">
+                  <Link href="/protocol/fun-frenzy" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
                 </div>

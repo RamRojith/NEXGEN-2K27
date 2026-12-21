@@ -45,7 +45,7 @@ export interface EventProtocol {
 
 export const eventProtocols: EventProtocol[] = [
   {
-    slug: 'paper-presentation',
+    slug: 'hackxpress',
     title: 'HACKXPRESS',
     category: 'Technical',
     tagline: 'Showcase cutting-edge research in a clear, confident, and impactful presentation.',
@@ -209,7 +209,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
   },
   {
-    slug: 'duo-leveling',
+    slug: 'glitch-hunters',
     title: 'GLITCH HUNTERS',
     category: 'Technical',
     tagline: 'Think. Code. Debug.',
@@ -267,7 +267,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
   },
   {
-    slug: 'treasure-hunt',
+    slug: 'mystique',
     title: 'MYSTIQUE',
     category: 'Non-Technical',
     tagline: 'Follow clues, think fast, and work as a team to unlock the final target first.',
@@ -337,7 +337,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
   },
   {
-    slug: 'food-frenzy',
+    slug: 'pixel-blend',
     title: 'PIXEL BLEND',
     category: 'Non-Technical',
     tagline: 'Capture the Colour. Create the Collage!',
@@ -418,7 +418,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
   },
   {
-    slug: 'cursed-crown',
+    slug: 'frame-flix',
     title: 'FRAME FLIX',
     category: 'Non-Technical',
     tagline: 'Capture. Create. Inspire!',
@@ -477,7 +477,7 @@ export const eventProtocols: EventProtocol[] = [
     ],
   },
   {
-    slug: 'auction-arena',
+    slug: 'fun-frenzy',
     title: 'FUN FRENZY',
     category: 'Non-Technical',
     tagline: 'Test IPL knowledge, build a legal squad under a Rs75 Crore purse, and win through strategy-driven online rounds.',
