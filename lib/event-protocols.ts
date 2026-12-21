@@ -342,10 +342,10 @@ export const eventProtocols: EventProtocol[] = [
     category: 'Non-Technical',
     tagline: 'Capture the Colour. Create the Collage!',
     about:
-      'Food Frenzy is a light-hearted entertainment event where participants face surprise combinations, mini-round tasks, and expression-based challenges designed to test confidence and composure.',
+      'PIXEL BLEND is a campus photography event where teams capture original photographs that represent an assigned colour and turn them into a creative collage and a geotagged collage.',
     venue: 'C3L03,C3L04',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
-    format: '4 Rounds + Weird Food Challenge',
+    format: 'Colour-Theme Photography + Collage Submission',
     image: '/posters/PixelBlend.jpg',
     rules: [],
     ruleSections: [
@@ -423,10 +423,10 @@ export const eventProtocols: EventProtocol[] = [
     category: 'Non-Technical',
     tagline: 'Capture. Create. Inspire!',
     about:
-      'Cursed Crown is an online chess competition for teams of 2 to 4 members where participants advance through direct eliminator rounds under rapid time control, with bullet tie-breaks used to decide drawn matches.',
+      'FRAME FLIX is a video creation event where teams shoot and edit original videos on the theme announced for each round, judged on creativity, storytelling, cinematography and editing.',
     venue: 'Gen AI Lab',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
-    format: 'Online Eliminator Matches',
+    format: 'Theme-Based Video Creation Rounds',
     image: '/posters/Frame%20Flix.jpg',
     rules: [],
     ruleSections: [
@@ -480,12 +480,12 @@ export const eventProtocols: EventProtocol[] = [
     slug: 'fun-frenzy',
     title: 'FUN FRENZY',
     category: 'Non-Technical',
-    tagline: 'Test IPL knowledge, build a legal squad under a Rs75 Crore purse, and win through strategy-driven online rounds.',
+    tagline: 'Squad up, survive, and outplay rival teams in Free Fire matches.',
     about:
-      'Auction Arena is an online cricket strategy event inspired by professional league auctions. Teams begin with an IPL quiz screening round, move into a live player auction with a fixed purse, and then compete in online Super Over matches to decide the champions. Success depends on IPL knowledge, smart bidding, legal squad building, and quick tactical decisions.',
+      'FUN FRENZY is a Free Fire gaming event where teams compete in matches on the mode and map announced by the organisers, with winners decided on survival, kills and overall match performance.',
     venue: 'EEE Seminar Hall',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
-    format: 'Online IPL Quiz + Player Auction ',
+    format: 'Free Fire Team Matches',
     image: '/posters/Fun%20Frenzy.jpg',
     rules: [],
     ruleSections: [

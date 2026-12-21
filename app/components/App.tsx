@@ -2003,7 +2003,7 @@ export default function App() {
               >
                 <div className="event-card-overlay">
                   <h3 className="event-card-name">FUN FRENZY</h3>
-                  <p className="event-card-tagline">Clear the IPL quiz, build a legal squad, and battle through online rounds.</p>
+                  <p className="event-card-tagline">Squad up, survive, and outplay rival teams in Free Fire matches.</p>
                   <Link href="/protocol/fun-frenzy" className="event-card-btn">
                     VIEW_PROTOCOL
                   </Link>
