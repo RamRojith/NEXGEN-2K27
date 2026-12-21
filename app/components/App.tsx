@@ -2893,24 +2893,7 @@ function RegistrationModal({ onClose }: ModalProps) {
               </div>
             </div>
 
-            {formData.is_ramco_team ? (
-              <div className="form-section">
-                <div className="form-section-title">PAYMENT_AUTHORIZATION</div>
-                <div className="payment-panel">
-                  <div className="payment-panel-copy">
-                    <p className="payment-fee">ENTRY_FEE: WAIVED FOR RAMCO INSTITUTE OF TECHNOLOGY</p>
-                    <div className="payment-total-box">
-                      <span className="payment-total-label">TOTAL_PAYABLE</span>
-                      <span className="payment-total-amount">Rs. 0</span>
-                      <span className="payment-total-breakdown">Fee waived for {previewTeamMemberCount} member(s)</span>
-                    </div>
-                    <p className="payment-note">
-                      Payment screenshot and transaction ID are not required for Ramco teams.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : (
+            {formData.is_ramco_team ? null : (
               <div className="form-section">
                 <div className="form-section-title">PAYMENT_AUTHORIZATION</div>
                 <div className="payment-panel">

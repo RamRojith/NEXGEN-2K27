@@ -484,13 +484,14 @@ export const submitRegistration = mutation({
       accommodation_required: args.accommodation_required === true,
       is_ramco_team: isRamcoTeam,
       on_spot: onSpot,
-      payment_proof_storage_id: args.payment_proof_storage_id,
+      payment_proof_storage_id: paymentRequired ? args.payment_proof_storage_id : undefined,
       ...memberIdCards,
       transaction_hash_id: transactionHashId,
       team_member_count: teamMemberCount,
       fee_per_member: feePerMember,
       registration_fee_total: registrationFeeTotal,
-      payment_verified: undefined,
+      // RIT teams pay nothing, so there is no payment for the admin to verify.
+      payment_verified: isRamcoTeam ? true : undefined,
       team_name_normalized: normalizedTeamName,
       created_at: Date.now(),
     });

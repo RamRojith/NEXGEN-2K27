@@ -228,6 +228,7 @@ export const eventProtocols: EventProtocol[] = [
           'The use of AI tools and external assistance is strictly prohibited.',
           'Plagiarism or malpractice will result in immediate disqualification.',
           'Teams will be ranked based on accuracy and completion time.',
+          'Participants must identify and correct the errors within the given time limit.',
         ],
       },
     ],
@@ -513,6 +514,15 @@ export const eventProtocols: EventProtocol[] = [
             title: 'Winner Selection',
             description:
               'Winners will be decided based on survival, kills, and overall match performance according to the tournament format.',
+          },
+          {
+            title: 'Active Participation',
+            description:
+              'All participants must actively participate and follow the instructions given by the event coordinators.',
+          },
+          {
+            title: 'Misconduct & Unfair Play',
+            description: 'Any form of misconduct, cheating, or unfair play will lead to disqualification.',
           },
         ],
       },
