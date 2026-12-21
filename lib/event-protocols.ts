@@ -81,7 +81,7 @@ export const eventProtocols: EventProtocol[] = [
           {
             title: 'Participant Guidelines',
             description:
-              'Participants must remain at the venue throughout the programme (except for restroom breaks). Bring your own laptops and gadgets, and ensure their safety. Power sockets and network facilities will be provided.',
+              'Bring your own laptops and gadgets, and ensure their safety. Power sockets and network facilities will be provided.',
           },
         ],
       },
@@ -115,12 +115,12 @@ export const eventProtocols: EventProtocol[] = [
         contact: '',
       },
       {
-        name: 'Mrs. S. Pradeepha, AP/AD',
+        name: 'Mrs. R. Angel Hepzibah, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
       {
-        name: 'Mrs. R. Angel Hepzibah, AP/AD',
+        name: 'Mrs. S. Pradeepha, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
@@ -406,12 +406,12 @@ export const eventProtocols: EventProtocol[] = [
     ],
     staffCoordinators: [
       {
-        name: 'Dr. C. Usharani, AP/AD',
+        name: 'Dr. M. Mukesh Krishnan, ASP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
       {
-        name: 'Dr. M. Mukesh Krishnan, ASP/AD',
+        name: 'Dr. C. Usharani, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
@@ -541,12 +541,12 @@ export const eventProtocols: EventProtocol[] = [
     ],
     staffCoordinators: [
       {
-        name: 'Mrs. G. Haritha, AP/AD',
+        name: 'Ms. K. Dhanalakshmi, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },
       {
-        name: 'Ms. K. Dhanalakshmi, AP/AD',
+        name: 'Mrs. G. Haritha, AP/AD',
         role: 'Faculty Incharge',
         contact: '',
       },

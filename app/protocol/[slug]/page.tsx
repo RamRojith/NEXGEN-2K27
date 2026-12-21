@@ -230,7 +230,6 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   icon={<CoordinatorIcon />}
                   section="Co-ordinators"
                   title="Co-ordinator Details"
-                  subtitle="Primary event contacts arranged by Student Co-ordinators and Faculty Co-ordinators."
                 >
                   {coordinatorEntries.length > 0 ? (
                     <div className={styles.coordinatorColumns}>
@@ -290,7 +289,7 @@ function ProtocolSurfaceCard({
   icon: ReactNode;
   section: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   children: ReactNode;
 }) {
   return (
@@ -306,7 +305,7 @@ function ProtocolSurfaceCard({
         <div className={styles.cardHeader}>
           <p className={styles.cardSection}>{section}</p>
           <h2 className={styles.cardTitle}>{title}</h2>
-          <p className={styles.cardSubtitle}>{subtitle}</p>
+          {subtitle && <p className={styles.cardSubtitle}>{subtitle}</p>}
         </div>
       </div>
 
