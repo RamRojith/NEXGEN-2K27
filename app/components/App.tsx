@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useMutation, useQuery, useConvex } from 'convex/react';
 import { ConvexError } from 'convex/values';
+import { getEventDisplayName } from '@/lib/event-protocols';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import Image from 'next/image';
@@ -466,10 +467,6 @@ export default function App() {
             max-width: calc(100% - 16px);
             font-size: 0.68rem;
           }
-          .qr-expanded img {
-            width: min(92vw, 340px);
-            height: auto;
-          }
           .page-footer { padding: 0 16px 28px; }
           .page-footer-copy { font-size: 0.88rem; }
         }
@@ -649,18 +646,6 @@ export default function App() {
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
-        }
-        .payment-qr-trigger {
-          flex: 0 0 auto;
-          display: inline-flex;
-          justify-content: center;
-          align-items: center;
-        }
-        .payment-qr-image {
-          width: 140px;
-          height: auto;
-          max-width: 100%;
-          display: block;
         }
         .payment-panel-copy {
           flex: 1;
@@ -844,19 +829,6 @@ export default function App() {
           letter-spacing: 0.14em;
         }
 
-        .qr-container img { cursor: zoom-in; transition: 0.3s transform; }
-        .qr-expanded {
-          position: fixed; top:0; left:0; width:100vw; height:100vh;
-          background: rgba(0,0,0,0.9); z-index: 9999;
-          display: flex; justify-content: center; align-items: center; cursor: zoom-out;
-        }
-        .qr-expanded img {
-          width: min(400px, 90vw);
-          height: auto;
-          max-height: 90vh;
-          border: 3px solid var(--neon-accent);
-          box-shadow: 0 0 50px var(--neon-accent);
-        }
 
         .page-footer {
           position: relative;
@@ -1586,7 +1558,6 @@ export default function App() {
             align-items: stretch;
             text-align: center;
           }
-          .payment-qr-trigger { align-self: center; }
           .payment-panel-copy {
             min-width: 0;
             width: 100%;
@@ -2335,8 +2306,7 @@ interface RegistrationSuccessSummary {
 }
 
 const TECHNICAL_EVENT_OPTIONS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
-const NON_TECHNICAL_EVENT_OPTIONS = ['Treasure Hunt', 'Auction Arena', 'Food Frenzy', 'Cursed Crown'];
-const CLOSED_NON_TECHNICAL_EVENT_OPTIONS = ['Food Frenzy'];
+const NON_TECHNICAL_EVENT_OPTIONS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
 const LEAD_MEMBER_COUNT = 1; // Member 1 is always present
 const MIN_TEAM_MEMBERS = 2;
@@ -2360,7 +2330,6 @@ function RegistrationModal({ onClose }: ModalProps) {
   const [formData, setFormData] = useState<RegFormData>(INITIAL_REG_FORM_DATA);
 
   const [status, setStatus] = useState<{ loading: boolean; message: string; type: string }>({ loading: false, message: '', type: '' });
-  const [qrZoom, setQrZoom] = useState<boolean>(false);
   const [successSummary, setSuccessSummary] = useState<RegistrationSuccessSummary | null>(null);
   const submitInFlightRef = useRef(false);
 
@@ -2581,14 +2550,6 @@ function RegistrationModal({ onClose }: ModalProps) {
     }
     if (formData.non_technical_event.length < 1) {
       setStatus({ loading: false, message: 'ERR: Select at least 1 Non-Technical Event.', type: 'error' });
-      return;
-    }
-    if (formData.non_technical_event.some((event) => CLOSED_NON_TECHNICAL_EVENT_OPTIONS.includes(event))) {
-      setStatus({
-        loading: false,
-        message: 'ERR: Food Frenzy registration is closed. Please choose another event.',
-        type: 'error',
-      });
       return;
     }
     if (paymentRequired) {
@@ -2853,7 +2814,7 @@ function RegistrationModal({ onClose }: ModalProps) {
                         }
                         className="selection-checkbox tech"
                       />
-                      <span className="selection-option-text">{ev}</span>
+                      <span className="selection-option-text">{getEventDisplayName(ev)}</span>
                     </label>
                   );
                 })}
@@ -2864,29 +2825,18 @@ function RegistrationModal({ onClose }: ModalProps) {
               <div className="selection-grid">
                 {NON_TECHNICAL_EVENT_OPTIONS.map((ev) => {
                   const checked = formData.non_technical_event.includes(ev);
-                  const isClosed = CLOSED_NON_TECHNICAL_EVENT_OPTIONS.includes(ev);
                   return (
-                    <label
-                      key={ev}
-                      className={`selection-option non-tech ${checked ? 'is-selected' : ''} ${isClosed ? 'is-disabled' : ''}`}
-                      style={isClosed ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
-                    >
+                    <label key={ev} className={`selection-option non-tech ${checked ? 'is-selected' : ''}`}>
                       <input
                         type="checkbox"
                         name="non_technical_event"
                         checked={checked}
-                        disabled={isClosed}
                         onChange={() =>
-                          setFormData((prev) =>
-                            isClosed ? prev : { ...prev, non_technical_event: toggleOption(prev.non_technical_event, ev) }
-                          )
+                          setFormData((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, ev) }))
                         }
                         className="selection-checkbox non-tech"
                       />
-                      <span className="selection-option-text">
-                        {ev}
-                        {isClosed ? ' (Registration Closed)' : ''}
-                      </span>
+                      <span className="selection-option-text">{getEventDisplayName(ev)}</span>
                     </label>
                   );
                 })}
@@ -2897,16 +2847,6 @@ function RegistrationModal({ onClose }: ModalProps) {
               <div className="form-section">
                 <div className="form-section-title">PAYMENT_AUTHORIZATION</div>
                 <div className="payment-panel">
-                  <div className="payment-qr-trigger" style={{ cursor: 'zoom-in', transition: '0.3s' }} onClick={() => setQrZoom(true)}>
-                    <Image
-                      src="/payment-qr.jpeg"
-                      alt="QR"
-                      width={140}
-                      height={140}
-                      className="payment-qr-image"
-                      style={{ border: '2px solid var(--neon-accent)', borderRadius: '12px' }}
-                    />
-                  </div>
                   <div className="payment-panel-copy">
                     <p className="payment-fee">ENTRY_FEE: Rs. {REGISTRATION_FEE_PER_MEMBER} per member</p>
                     <div className="payment-total-box">
@@ -2922,8 +2862,7 @@ function RegistrationModal({ onClose }: ModalProps) {
                       The fee covers all selected events, technical and non-technical. <br />
                       Cash prizes are provided only for Technical Events. <br />
                       Lunch included. <br />
-                      Pay from single account for the entire team. <br />
-                      <span>{'// Click image to expand'}</span>
+                      Pay from single account for the entire team.
                     </p>
                   </div>
                 </div>
@@ -2959,12 +2898,6 @@ function RegistrationModal({ onClose }: ModalProps) {
         </div>
       </div>
 
-      {qrZoom && paymentRequired && (
-        <div className="qr-expanded" onClick={() => setQrZoom(false)}>
-          <Image src="/payment-qr.jpeg" alt="Zoomed QR" width={400} height={400} />
-        </div>
-      )}
-
       {successSummary && (
         <div className="success-popup-overlay" onClick={handleSuccessPopupClose}>
           <div className="success-popup-card font-mono" onClick={(e) => e.stopPropagation()}>
@@ -2989,11 +2922,11 @@ function RegistrationModal({ onClose }: ModalProps) {
               </div>
               <div className="success-popup-item">
                 <span>Technical</span>
-                <strong>{successSummary.technical_event.join(', ')}</strong>
+                <strong>{successSummary.technical_event.map(getEventDisplayName).join(', ')}</strong>
               </div>
               <div className="success-popup-item">
                 <span>Non-Technical</span>
-                <strong>{successSummary.non_technical_event.join(', ')}</strong>
+                <strong>{successSummary.non_technical_event.map(getEventDisplayName).join(', ')}</strong>
               </div>
               <div className="success-popup-item">
                 <span>Accommodation</span>
@@ -3142,8 +3075,8 @@ function StatusCheckModal({ onClose }: ModalProps) {
                 </div>
                 <div className="status-section centered">
                   <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--dim-gray)', marginBottom: '10px' }}>EVENTS:</span>
-                  <p style={{ color: 'var(--neon-accent)', marginBottom: '6px' }}>[T] {(result.technical_event ?? []).join(', ')}</p>
-                  <p style={{ color: 'var(--secondary-accent)' }}>[N] {(result.non_technical_event ?? []).join(', ')}</p>
+                  <p style={{ color: 'var(--neon-accent)', marginBottom: '6px' }}>[T] {(result.technical_event ?? []).map(getEventDisplayName).join(', ')}</p>
+                  <p style={{ color: 'var(--secondary-accent)' }}>[N] {(result.non_technical_event ?? []).map(getEventDisplayName).join(', ')}</p>
                 </div>
                 <div className="status-section centered">
                   <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--dim-gray)', marginBottom: '10px' }}>PAYMENT_STATUS:</span>

@@ -5,6 +5,7 @@ import { useConvex, useMutation, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { api } from '@/convex/_generated/api';
 import { type Id } from '@/convex/_generated/dataModel';
+import { getEventDisplayName } from '@/lib/event-protocols';
 import { sha256 } from '@/lib/sha256';
 
 type Reg = {
@@ -49,7 +50,7 @@ type Reg = {
 const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
 // Removed event; shown in the edit form only for older teams that still have it.
 const LEGACY_TECH_EVENT = 'Pixel Craft 2050';
-const NONTECH_EVENTS = ['Treasure Hunt', 'Auction Arena', 'Food Frenzy', 'Cursed Crown'];
+const NONTECH_EVENTS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
 const SESSION_KEY = 'nexgen_admin_session';
 const ADMIN_DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', {
   day: '2-digit',
@@ -264,7 +265,7 @@ function getAcceptedEventSections(registrations: Reg[]) {
   ];
 
   return orderedEvents.map((eventName) => ({
-    eventName,
+    eventName: getEventDisplayName(eventName),
     rows: (grouped.get(eventName) || []).map((row, index) => ({
       serial: index + 1,
       ...row,
@@ -729,7 +730,7 @@ function buildTeamDetailsSheetPageMarkup(
 ) {
   const rowMarkup = pageRegistrations.map((reg, index) => {
     const memberNames = getRegistrationMembers(reg).map(m => m.name).join(', ');
-    const events = [...reg.technical_event, ...reg.non_technical_event, ...reg.optional_events].join(', ');
+    const events = [...reg.technical_event, ...reg.non_technical_event, ...reg.optional_events].map(getEventDisplayName).join(', ');
     const status = getRegistrationReviewStatus(reg);
     const tags = [
       reg.accommodation_required ? 'Accommodation' : '',
@@ -1107,6 +1108,7 @@ function getRegistrationSearchBlob(reg: Reg) {
     ...reg.technical_event,
     ...reg.non_technical_event,
     ...reg.optional_events,
+    ...[...reg.technical_event, ...reg.non_technical_event, ...reg.optional_events].map(getEventDisplayName),
   ].join(' ').toLowerCase();
 }
 
@@ -1520,7 +1522,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {[...TECH_EVENTS, ...(form.technical_event.includes(LEGACY_TECH_EVENT) ? [LEGACY_TECH_EVENT] : [])].map((event) => (
                 <button key={event} type="button" onClick={() => toggleEvent('technical_event', event)} className="admin-filter-btn admin-mono" data-active={form.technical_event.includes(event)}>
-                  {event}
+                  {getEventDisplayName(event)}
                 </button>
               ))}
             </div>
@@ -1532,7 +1534,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {NONTECH_EVENTS.map((event) => (
                 <button key={event} type="button" onClick={() => toggleEvent('non_technical_event', event)} className="admin-filter-btn admin-mono" data-active={form.non_technical_event.includes(event)}>
-                  {event}
+                  {getEventDisplayName(event)}
                 </button>
               ))}
             </div>
@@ -1679,8 +1681,8 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
         <td>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {allEvents.length === 0 && <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>No events</span>}
-            {reg.technical_event.map((event) => <EventChip key={`tech-${event}`} label={event} />)}
-            {reg.non_technical_event.map((event) => <EventChip key={`non-${event}`} label={event} tone="info" />)}
+            {reg.technical_event.map((event) => <EventChip key={`tech-${event}`} label={getEventDisplayName(event)} />)}
+            {reg.non_technical_event.map((event) => <EventChip key={`non-${event}`} label={getEventDisplayName(event)} tone="info" />)}
             {reg.optional_events.map((event) => <EventChip key={`opt-${event}`} label={event} tone="warn" />)}
           </div>
         </td>
@@ -1780,9 +1782,9 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
               {reg.member_4_name && (
                 <DetailBlock label="Member 4" value={<>{reg.member_4_name}<br />{reg.member_4_email || '-'}<br />{reg.member_4_phone || '-'}<br />ID: {reg.member_4_college_id || '-'}<br /><MemberIdCard storageId={reg.member_4_id_card_storage_id} teamName={reg.team_name} member={4} /></>} />
               )}
-              <DetailBlock label="Technical Events" value={reg.technical_event.length ? reg.technical_event.join(', ') : '-'} />
-              <DetailBlock label="Non-Technical Events" value={reg.non_technical_event.length ? reg.non_technical_event.join(', ') : '-'} />
-              <DetailBlock label="Optional Events" value={reg.optional_events.length ? reg.optional_events.join(', ') : '-'} />
+              <DetailBlock label="Technical Events" value={reg.technical_event.length ? reg.technical_event.map(getEventDisplayName).join(', ') : '-'} />
+              <DetailBlock label="Non-Technical Events" value={reg.non_technical_event.length ? reg.non_technical_event.map(getEventDisplayName).join(', ') : '-'} />
+              <DetailBlock label="Optional Events" value={reg.optional_events.length ? reg.optional_events.map(getEventDisplayName).join(', ') : '-'} />
               <DetailBlock label="Accommodation" value={reg.accommodation_required ? 'Required' : 'Not Required'} />
               <DetailBlock label="On Spot" value={reg.on_spot ? 'Yes - Rs. 450 per member' : 'No'} />
               <DetailBlock label="Registration Type" value={registrationTypeLabel} />

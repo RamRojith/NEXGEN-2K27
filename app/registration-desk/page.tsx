@@ -6,6 +6,7 @@ import { type ChangeEvent, type FormEvent, useEffect, useMemo, useState } from '
 import { useConvex, useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { api } from '@/convex/_generated/api';
+import { getEventDisplayName } from '@/lib/event-protocols';
 import { sha256 } from '@/lib/sha256';
 
 type DeskForm = {
@@ -57,7 +58,7 @@ const DESK_EMAIL = 'registration@nexgenai.com';
 const RAMCO_COLLEGE_NAME = 'Ramco Institute of Technology';
 const ON_SPOT_FEE_PER_MEMBER = 450;
 const TECH_EVENTS = ['Paper Presentation', 'Project Expo', 'Duo Leveling'];
-const NONTECH_EVENTS = ['Treasure Hunt', 'Auction Arena', 'Food Frenzy', 'Cursed Crown'];
+const NONTECH_EVENTS = ['Treasure Hunt', 'Food Frenzy', 'Cursed Crown', 'Auction Arena'];
 
 const INITIAL_FORM: DeskForm = {
   team_name: '',
@@ -633,7 +634,7 @@ export default function RegistrationDeskPage() {
                 <h3 className="desk-section-title desk-mono">Technical Events</h3>
                 <div className="desk-chip-row">
                   {TECH_EVENTS.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, technical_event: prev.technical_event.includes(event) ? [] : [event] }))}>{event}</button>
+                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, technical_event: prev.technical_event.includes(event) ? [] : [event] }))}>{getEventDisplayName(event)}</button>
                   ))}
                 </div>
               </div>
@@ -641,7 +642,7 @@ export default function RegistrationDeskPage() {
                 <h3 className="desk-section-title desk-mono">Non-Technical Events</h3>
                 <div className="desk-chip-row">
                   {NONTECH_EVENTS.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }))}>{event}</button>
+                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }))}>{getEventDisplayName(event)}</button>
                   ))}
                 </div>
               </div>

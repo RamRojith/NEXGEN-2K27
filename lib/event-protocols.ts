@@ -1,5 +1,18 @@
 export type ProtocolCategory = 'Technical' | 'Non-Technical';
 
+// Registrations store the original event names; these are the names shown to people.
+const EVENT_DISPLAY_NAMES: Record<string, string> = {
+  'Paper Presentation': 'HACKXPRESS',
+  'Project Expo': 'PROJECT EXPO',
+  'Duo Leveling': 'GLITCH HUNTERS',
+  'Treasure Hunt': 'MYSTIQUE',
+  'Food Frenzy': 'PIXEL BLEND',
+  'Cursed Crown': 'FRAME FLIX',
+  'Auction Arena': 'FUN FRENZY',
+};
+
+export const getEventDisplayName = (event: string) => EVENT_DISPLAY_NAMES[event] ?? event;
+
 export interface EventCoordinator {
   name: string;
   role: string;
@@ -50,7 +63,7 @@ export const eventProtocols: EventProtocol[] = [
     category: 'Technical',
     tagline: 'Showcase cutting-edge research in a clear, confident, and impactful presentation.',
     about:
-      'Paper Presentation is designed for students who want to present research ideas, innovative concepts, case studies, or solution-driven findings in AI, data science, and related domains.',
+      'HACKXPRESS is designed for students who want to present research ideas, innovative concepts, case studies, or solution-driven findings in AI, data science, and related domains.',
     venue: 'MECH Seminar Hall',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'PPT Presentation + Q&A',
@@ -273,7 +286,7 @@ export const eventProtocols: EventProtocol[] = [
     category: 'Non-Technical',
     tagline: 'Follow clues, think fast, and work as a team to unlock the final target first.',
     about:
-      'Treasure Hunt is an interactive campus challenge where participants decode clues, move through checkpoints, and combine observation with quick decision-making to reach the final destination.',
+      'MYSTIQUE is an interactive campus challenge where participants decode clues, move through checkpoints, and combine observation with quick decision-making to reach the final destination.',
     venue: 'RIT Campus',
     teamSize: '2–4 Members (Minimum 2, Maximum 4)',
     format: 'Clue-Based Team Hunt',
