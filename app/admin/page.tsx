@@ -77,9 +77,9 @@ function getRegistrationReviewStatus(reg: Pick<Reg, 'technical_event' | 'is_ramc
     return {
       key: 'verified' as const,
       label: 'VERIFIED',
-      color: '#00e5ff',
-      bg: 'rgba(0,229,255,0.10)',
-      border: 'rgba(0,229,255,0.24)',
+      color: '#12805C',
+      bg: '#E3F5EE',
+      border: 'rgba(18,128,92,0.25)',
       paymentRequired,
     };
   }
@@ -88,9 +88,9 @@ function getRegistrationReviewStatus(reg: Pick<Reg, 'technical_event' | 'is_ramc
     return {
       key: 'rejected' as const,
       label: 'REJECTED',
-      color: '#ff4d6d',
-      bg: 'rgba(255,77,109,0.10)',
-      border: 'rgba(255,77,109,0.22)',
+      color: '#C8323C',
+      bg: '#FBE9EA',
+      border: 'rgba(200,50,60,0.25)',
       paymentRequired,
     };
   }
@@ -98,9 +98,9 @@ function getRegistrationReviewStatus(reg: Pick<Reg, 'technical_event' | 'is_ramc
   return {
     key: 'pending' as const,
     label: 'PENDING',
-    color: '#ffb703',
-    bg: 'rgba(255,183,3,0.10)',
-    border: 'rgba(255,183,3,0.22)',
+    color: '#9A5B00',
+    bg: 'rgba(255,182,39,0.20)',
+    border: 'rgba(255,182,39,0.55)',
     paymentRequired,
   };
 }
@@ -1168,111 +1168,112 @@ function getAdminSessionServerSnapshot() {
 function AdminThemeStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
-      .admin-shell { --primary-accent:#06267c; --neon-accent:#74e7ff; --cyan-accent:#00e5ff; --warning-accent:#ffb703; --danger-accent:#ff4d6d; --text-main:#f8fafc; --text-dim:#94a3b8; --border-soft:rgba(255,255,255,0.08); --border-neon:rgba(116,231,255,0.22); min-height:100vh; background:radial-gradient(circle at top right, rgba(6,38,124,0.2), transparent 28%), radial-gradient(circle at bottom left, rgba(0,229,255,0.14), transparent 26%), linear-gradient(180deg, #040913 0%, #09142c 100%); color:var(--text-main); font-family:'Inter',sans-serif; position:relative; overflow-x:hidden; }
+      .admin-shell { --primary-accent:#4F35D6; --neon-accent:#4F35D6; --cyan-accent:#4F35D6; --warning-accent:#9A5B00; --danger-accent:#C8323C; --success-accent:#12805C; --text-main:#15173D; --text-dim:#5A5F84; --border-soft:#E1E4F0; --border-neon:#E1E4F0; --border-strong:#C9CEE3; --surface:#F4F5FB; --surface-2:#ECEEF8; --brand-tint:#EEEAFE; --shadow-card:0 1px 2px rgba(21,23,61,.06), 0 8px 24px -12px rgba(21,23,61,.12); min-height:100vh; background:#FFFFFF; color:var(--text-main); font-family:var(--font-text-family), system-ui, sans-serif; position:relative; overflow-x:hidden; color-scheme:light; }
       .admin-shell * { box-sizing:border-box; }
-      .admin-shell::before { content:''; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size:34px 34px; mask-image:radial-gradient(circle at center, black 38%, transparent 88%); opacity:.4; }
+      .admin-shell h1,.admin-shell h2,.admin-shell h3 { color:var(--text-main); }
       .admin-container { max-width:100%; margin:0 auto; padding:0 40px 42px; position:relative; z-index:2; }
-      .admin-mono { font-family:'JetBrains Mono', monospace; }
-      .admin-topbar { position:sticky; top:0; z-index:30; background:rgba(2,2,8,0.82); backdrop-filter:blur(18px); border-bottom:1px solid var(--border-neon); box-shadow:0 8px 30px rgba(0,0,0,0.25); }
-      .admin-topbar-inner { max-width:100%; margin:0 auto; padding:16px 40px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+      .admin-mono { font-family:inherit; }
+      .admin-tx-box .admin-mono, .admin-tx-box code { font-family:ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+      .admin-topbar { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.9); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border-soft); }
+      .admin-topbar-inner { max-width:100%; margin:0 auto; padding:14px 40px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
       .admin-brand { display:flex; align-items:center; gap:14px; }
-      .admin-brand-badge { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; border:1px solid var(--border-neon); background:linear-gradient(135deg, rgba(6,38,124,0.3), rgba(0,229,255,0.22)); color:var(--cyan-accent); font-weight:900; box-shadow:0 0 22px rgba(0,229,255,0.16); }
-      .admin-kicker { color:var(--cyan-accent); font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; }
-      .admin-panel { background:rgba(10,18,44,0.82); border:1px solid var(--border-neon); border-radius:24px; box-shadow:0 22px 60px rgba(0,0,0,0.24); position:relative; overflow:hidden; }
-      .admin-panel::before { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(135deg, rgba(6,38,124,0.18), transparent 44%); }
+      .admin-brand-badge { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--primary-accent); color:#FFFFFF; font-family:var(--font-display-family), var(--font-text-family), sans-serif; font-weight:700; font-size:14px; box-shadow:0 6px 16px -8px rgba(79,53,214,.6); }
+      .admin-kicker { color:var(--primary-accent); font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
+      .admin-panel { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; box-shadow:var(--shadow-card); position:relative; overflow:hidden; }
       .admin-panel-content { position:relative; z-index:1; padding:28px; }
-      .admin-hero { display:grid; grid-template-columns:1.3fr .95fr; gap:20px; padding:34px 0 28px; }
-      .admin-title { font-size:clamp(2.5rem,4vw,4.2rem); font-weight:900; line-height:1.04; letter-spacing:-.05em; margin:12px 0 16px; }
+      .admin-hero { display:grid; grid-template-columns:1.3fr .95fr; gap:20px; padding:32px 0 26px; }
+      .admin-title { font-family:var(--font-display-family), var(--font-text-family), sans-serif; font-size:clamp(2.1rem,3.4vw,3.4rem); font-weight:700; line-height:1.08; letter-spacing:-.03em; margin:12px 0 16px; color:var(--text-main); }
       .admin-lead { color:var(--text-dim); font-size:15px; line-height:1.7; }
       .admin-meta-grid,.admin-stat-grid { display:grid; gap:16px; }
       .admin-meta-grid { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:24px; }
-      .admin-mini-card,.admin-stat-card { border-radius:20px; background:rgba(255,255,255,0.03); border:1px solid var(--border-soft); }
+      .admin-mini-card,.admin-stat-card { border-radius:16px; background:var(--surface); border:1px solid var(--border-soft); }
       .admin-mini-card { padding:16px; }
-      .admin-mini-card strong { display:block; color:var(--cyan-accent); font-size:11px; margin-bottom:8px; letter-spacing:.08em; text-transform:uppercase; }
+      .admin-mini-card strong { display:block; color:var(--primary-accent); font-size:11px; margin-bottom:8px; letter-spacing:.08em; text-transform:uppercase; }
       .admin-mini-card span { font-size:14px; color:var(--text-main); }
       .admin-stat-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-bottom:26px; }
-      .admin-stat-card { padding:22px; min-height:130px; position:relative; overflow:hidden; }
-      .admin-stat-card::after { content:''; position:absolute; width:120px; height:120px; border-radius:50%; right:-18px; bottom:-55px; background:radial-gradient(circle, rgba(0,229,255,0.18), transparent 70%); }
+      .admin-stat-card { padding:22px; min-height:130px; position:relative; overflow:hidden; background:#FFFFFF; box-shadow:var(--shadow-card); border-top:3px solid var(--primary-accent); }
       .admin-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; margin-bottom:20px; }
-      .admin-search { width:100%; min-height:54px; padding:14px 16px; border-radius:14px; border:1px solid rgba(255,255,255,0.08); background:rgba(15,24,52,0.96) !important; color:var(--text-main) !important; -webkit-text-fill-color:var(--text-main); caret-color:var(--cyan-accent); color-scheme:dark; outline:none; appearance:none; -webkit-appearance:none; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease; font-size:14px; }
-      .admin-search::placeholder { color:rgba(148,163,184,.6); }
-      .admin-search:hover { background:rgba(18,29,62,0.98) !important; }
-      .admin-search:focus { border-color:var(--cyan-accent); background:rgba(18,29,62,0.98) !important; box-shadow:0 0 0 3px rgba(0,229,255,0.08); }
+      .admin-search { width:100%; min-height:50px; padding:13px 16px; border-radius:12px; border:1px solid var(--border-strong); background:#FFFFFF !important; color:var(--text-main) !important; -webkit-text-fill-color:var(--text-main); caret-color:var(--primary-accent); color-scheme:light; outline:none; appearance:none; -webkit-appearance:none; transition:border-color .2s ease, box-shadow .2s ease; font-size:14px; }
+      .admin-search::placeholder { color:#8A8FB0; }
+      .admin-search:hover { border-color:#AEB4D2; }
+      .admin-search:focus { border-color:var(--primary-accent); box-shadow:0 0 0 3px rgba(79,53,214,.18); }
       .admin-search:-webkit-autofill,
       .admin-search:-webkit-autofill:hover,
       .admin-search:-webkit-autofill:focus,
       .admin-search:-webkit-autofill:active {
         -webkit-text-fill-color: var(--text-main) !important;
-        caret-color: var(--cyan-accent);
-        -webkit-box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
-        box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
+        caret-color: var(--primary-accent);
+        -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+        box-shadow: 0 0 0 1000px #FFFFFF inset !important;
         background-clip: content-box !important;
         transition: background-color 9999s ease-out 0s;
       }
       .admin-search:-moz-autofill {
-        box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
+        box-shadow: 0 0 0 1000px #FFFFFF inset !important;
         -moz-text-fill-color: var(--text-main);
-        caret-color: var(--cyan-accent);
+        caret-color: var(--primary-accent);
       }
       .admin-filters { display:flex; gap:8px; flex-wrap:wrap; }
-      .admin-filter-btn { padding:10px 15px; border-radius:999px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:var(--text-dim); font-size:12px; font-weight:700; cursor:pointer; transition:all .2s ease; }
-      .admin-filter-btn:hover,.admin-filter-btn[data-active='true'] { border-color:var(--cyan-accent); color:var(--cyan-accent); background:rgba(0,229,255,0.08); box-shadow:0 0 18px rgba(0,229,255,0.08); }
-      .admin-data-shell { border-radius:28px; overflow:hidden; border:1px solid var(--border-neon); background:rgba(255,255,255,0.03); box-shadow:0 25px 60px rgba(0,0,0,0.24); }
-      .admin-data-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 22px; background:rgba(2,2,8,0.68); border-bottom:1px solid rgba(255,255,255,0.06); }
+      .admin-filter-btn { padding:9px 15px; border-radius:999px; border:1px solid var(--border-strong); background:#FFFFFF; color:var(--text-dim); font-size:12px; font-weight:600; cursor:pointer; transition:all .2s ease; font-family:inherit; }
+      .admin-filter-btn:hover { border-color:var(--primary-accent); color:var(--primary-accent); }
+      .admin-filter-btn[data-active='true'] { border-color:var(--primary-accent); color:#FFFFFF; background:var(--primary-accent); }
+      .admin-filter-btn:focus-visible,.admin-terminal-btn:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(79,53,214,.18); }
+      .admin-data-shell { border-radius:16px; overflow:hidden; border:1px solid var(--border-soft); background:#FFFFFF; box-shadow:var(--shadow-card); }
+      .admin-data-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 22px; background:var(--surface); border-bottom:1px solid var(--border-soft); }
       .admin-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
       .admin-table { width:100%; min-width:1120px; border-collapse:collapse; }
-      .admin-table th { text-align:left; padding:16px 20px; color:var(--text-dim); font-size:11px; letter-spacing:.12em; text-transform:uppercase; border-bottom:1px solid rgba(255,255,255,0.05); }
+      .admin-table th { text-align:left; padding:14px 20px; color:var(--text-dim); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:#FFFFFF; border-bottom:1px solid var(--border-soft); }
       .admin-row { transition:background .2s ease; }
-      .admin-row:hover { background:rgba(255,255,255,0.025); }
-      .admin-row td { padding:18px 20px; border-bottom:1px solid rgba(255,255,255,0.05); vertical-align:top; }
+      .admin-row:hover { background:var(--surface); }
+      .admin-row td { padding:18px 20px; border-bottom:1px solid var(--border-soft); vertical-align:top; }
       .admin-empty { text-align:center; padding:70px 24px; color:var(--text-dim); }
-      .admin-terminal-btn { padding:10px 18px; border-radius:12px; border:1px solid var(--border-neon); background:rgba(255,255,255,0.03); color:var(--cyan-accent); cursor:pointer; font-weight:700; letter-spacing:.04em; transition:all .2s ease; }
-      .admin-terminal-btn:hover { transform:translateY(-1px); background:rgba(0,229,255,0.08); box-shadow:0 0 20px rgba(0,229,255,0.12); }
-      .admin-chip { display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.04); }
-      .admin-tx-box { margin-top:10px; padding:10px 12px; background:rgba(0,229,255,0.09); border:1px solid rgba(0,229,255,0.22); border-radius:12px; }
-      .admin-detail-card { padding:16px; border-radius:18px; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.03); }
+      .admin-terminal-btn { padding:10px 18px; border-radius:12px; border:1px solid var(--border-strong); background:#FFFFFF; color:var(--text-main); cursor:pointer; font-size:13px; font-weight:600; letter-spacing:.02em; transition:all .2s ease; font-family:inherit; }
+      .admin-terminal-btn:hover { transform:translateY(-1px); border-color:var(--primary-accent); color:var(--primary-accent); box-shadow:0 4px 12px -6px rgba(21,23,61,.18); }
+      .admin-chip { display:inline-flex; align-items:center; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid var(--border-soft); background:var(--surface); color:var(--text-main); }
+      .admin-tx-box { margin-top:10px; padding:10px 12px; background:var(--brand-tint); border:1px solid rgba(79,53,214,.22); border-radius:12px; }
+      .admin-detail-card { padding:16px; border-radius:16px; border:1px solid var(--border-soft); background:var(--surface); }
       .admin-detail-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px 18px; font-size:12px; }
-      .admin-detail-grid strong { display:block; color:var(--cyan-accent); margin-bottom:8px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
-      .admin-login-shell { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px; position:relative; }
+      .admin-detail-grid strong { display:block; color:var(--primary-accent); margin-bottom:8px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+      .admin-login-shell { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px; position:relative; background:linear-gradient(180deg, #FFFFFF 0%, var(--surface) 100%); }
       .admin-login-grid { width:100%; max-width:1200px; display:grid; grid-template-columns:minmax(0,1.04fr) minmax(380px,.82fr); gap:22px; position:relative; z-index:2; align-items:stretch; }
-      .admin-login-card { background:rgba(10,18,44,0.84); border:1px solid var(--border-neon); border-radius:28px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.28); position:relative; min-height:632px; display:flex; }
-      .admin-login-card::before { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(135deg, rgba(6,38,124,0.18), transparent 44%); }
+      .admin-login-card { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; overflow:hidden; box-shadow:var(--shadow-card); position:relative; min-height:632px; display:flex; }
       .admin-login-content { position:relative; z-index:1; padding:38px; display:flex; flex-direction:column; width:100%; }
       .admin-login-form { display:grid; gap:18px; margin-top:26px; }
-      .admin-label { display:block; color:var(--cyan-accent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; font-weight: 700; }
-      .admin-input { width:100%; min-height:56px; padding:14px 16px; font-size:15px; border-radius:16px; border:1px solid rgba(255,255,255,0.08); background:rgba(15,24,52,0.96); color:var(--text-main) !important; -webkit-text-fill-color:var(--text-main); caret-color:var(--cyan-accent); color-scheme:dark; outline:none; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease; }
-      .admin-input::placeholder { color:rgba(148,163,184,.6); }
-      .admin-input:hover { background:rgba(18,29,62,0.98); }
-      .admin-input:focus { border-color:var(--cyan-accent); background:rgba(18,29,62,0.98); box-shadow:0 0 0 3px rgba(0,229,255,0.08); }
+      .admin-label { display:block; color:var(--text-main); font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; font-weight:700; }
+      .admin-input { width:100%; min-height:52px; padding:13px 16px; font-size:15px; border-radius:12px; border:1px solid var(--border-strong); background:#FFFFFF; color:var(--text-main) !important; -webkit-text-fill-color:var(--text-main); caret-color:var(--primary-accent); color-scheme:light; outline:none; font-family:inherit; transition:border-color .2s ease, box-shadow .2s ease; }
+      .admin-input::placeholder { color:#8A8FB0; }
+      .admin-input:hover { border-color:#AEB4D2; }
+      .admin-input:focus { border-color:var(--primary-accent); box-shadow:0 0 0 3px rgba(79,53,214,.18); }
       .admin-input:-webkit-autofill,
       .admin-input:-webkit-autofill:hover,
       .admin-input:-webkit-autofill:focus,
       .admin-input:-webkit-autofill:active {
         -webkit-text-fill-color: var(--text-main) !important;
-        caret-color: var(--cyan-accent);
-        -webkit-box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
-        box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
+        caret-color: var(--primary-accent);
+        -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+        box-shadow: 0 0 0 1000px #FFFFFF inset !important;
         background-clip: content-box !important;
         transition: background-color 9999s ease-out 0s;
       }
       .admin-input:-moz-autofill {
-        box-shadow: 0 0 0 1000px rgba(15, 24, 52, 0.96) inset !important;
+        box-shadow: 0 0 0 1000px #FFFFFF inset !important;
         -moz-text-fill-color: var(--text-main);
-        caret-color: var(--cyan-accent);
+        caret-color: var(--primary-accent);
       }
       .admin-login-hero-copy { max-width: 560px; }
-      .admin-login-title { font-size:clamp(2rem,3.4vw,3.45rem); margin-top:30px; max-width:10ch; }
+      .admin-login-title { font-size:clamp(2rem,3.2vw,3.1rem); margin-top:30px; max-width:12ch; }
       .admin-login-meta { margin-top:auto; }
-      .admin-login-form-card { margin-top:auto; padding:22px; border-radius:22px; border:1px solid rgba(255,255,255,0.06); background:linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.02)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.05); }
+      .admin-login-form-card { margin-top:auto; padding:22px; border-radius:16px; border:1px solid var(--border-soft); background:var(--surface); }
       .admin-login-support { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
-      .admin-login-support-chip { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:var(--text-dim); font-size:12px; }
-      .admin-password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--text-dim); cursor:pointer; letter-spacing:.08em; }
-      .admin-submit { width:100%; padding:15px 18px; margin-top:6px; background:linear-gradient(135deg, rgba(0,229,255,0.12), rgba(6,38,124,0.14)); }
+      .admin-login-support-chip { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid var(--border-soft); background:#FFFFFF; color:var(--text-dim); font-size:12px; }
+      .admin-password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--primary-accent); font-weight:600; cursor:pointer; letter-spacing:.06em; font-family:inherit; }
+      .admin-submit { width:100%; padding:15px 18px; margin-top:6px; background:var(--primary-accent); border-color:var(--primary-accent); color:#FFFFFF; }
+      .admin-submit:hover { background:#3F27BE; border-color:#3F27BE; color:#FFFFFF; }
+      .admin-submit:disabled { opacity:.65; cursor:not-allowed; transform:none; }
       .admin-action-row { display:flex; gap:10px; flex-wrap:wrap; }
       @media (max-width:1100px) { .admin-hero,.admin-toolbar,.admin-login-grid { grid-template-columns:1fr; } .admin-data-head { flex-direction:column; align-items:flex-start; } .admin-login-card { min-height:auto; } .admin-login-title { max-width:14ch; } }
       @media (max-width:900px) { .admin-stat-grid,.admin-meta-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-table { min-width:960px; } }
-      @media (max-width:640px) { .admin-topbar-inner { flex-direction:column; align-items:flex-start; } .admin-stat-grid,.admin-meta-grid { grid-template-columns:1fr; } .admin-container,.admin-login-shell { padding-left:16px; padding-right:16px; } .admin-panel-content,.admin-login-content { padding:22px; } .admin-table { min-width:820px; } .admin-action-row { width:100%; } .admin-login-form-card { padding:18px; border-radius:18px; } .admin-login-support { gap:8px; } }
+      @media (max-width:640px) { .admin-topbar-inner { flex-direction:column; align-items:flex-start; padding:12px 16px; } .admin-stat-grid,.admin-meta-grid { grid-template-columns:1fr; } .admin-container,.admin-login-shell { padding-left:16px; padding-right:16px; } .admin-panel-content,.admin-login-content { padding:22px; } .admin-table { min-width:820px; } .admin-action-row { width:100%; } .admin-login-form-card { padding:18px; } .admin-login-support { gap:8px; } }
     `}</style>
   );
 }
@@ -1295,13 +1296,13 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel =
         {buttonLabel}
       </button>
       {open && (
-        <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '4vh 16px', overflowY: 'auto' }}>
+        <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(21,23,61,.55)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '4vh 16px', overflowY: 'auto' }}>
           <div onClick={(event) => event.stopPropagation()} className="admin-panel" style={{ width: '100%', maxWidth: 880, margin: 'auto' }}>
             <div className="admin-panel-content">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
                 <div>
                   <div className="admin-kicker admin-mono">{kicker}</div>
-                  <p style={{ color: '#fff', fontWeight: 700, marginTop: 6 }}>{teamName}</p>
+                  <p style={{ color: 'var(--text-main)', fontWeight: 700, marginTop: 6 }}>{teamName}</p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <a href={url} target="_blank" rel="noreferrer" className="admin-terminal-btn admin-mono" style={{ textDecoration: 'none' }}>
@@ -1314,7 +1315,7 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel =
               </div>
               {details}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`${kicker} for ${teamName}`} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(255,255,255,0.08)' }} />
+              <img src={url} alt={`${kicker} for ${teamName}`} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(21,23,61,0.08)' }} />
             </div>
           </div>
         </div>
@@ -1335,10 +1336,10 @@ function MemberIdCard({ storageId, teamName, member }: { storageId?: Id<'_storag
 function ActionBtn({ label, onClick, tone = 'default', disabled = false }: { label: string; onClick: (event: MouseEvent<HTMLButtonElement>) => void; tone?: 'default' | 'danger' | 'info'; disabled?: boolean }) {
   const palette =
     tone === 'danger'
-      ? { color: 'var(--danger-accent)', bg: 'rgba(255,77,109,0.08)', border: 'rgba(255,77,109,0.20)' }
+      ? { color: 'var(--danger-accent)', bg: 'rgba(200,50,60,0.08)', border: 'rgba(200,50,60,0.20)' }
       : tone === 'info'
-        ? { color: 'var(--cyan-accent)', bg: 'rgba(0,229,255,0.08)', border: 'rgba(0,229,255,0.18)' }
-        : { color: 'var(--neon-accent)', bg: 'rgba(6,38,124,0.18)', border: 'rgba(0,229,255,0.18)' };
+        ? { color: 'var(--cyan-accent)', bg: 'rgba(79,53,214,0.08)', border: 'rgba(79,53,214,0.18)' }
+        : { color: 'var(--neon-accent)', bg: 'rgba(79,53,214,0.08)', border: 'rgba(79,53,214,0.18)' };
 
   return <button onClick={onClick} disabled={disabled} className="admin-terminal-btn admin-mono" style={{ padding: '10px 16px', fontSize: 13, color: palette.color, background: palette.bg, borderColor: palette.border, opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer' }}>{label}</button>;
 }
@@ -1451,7 +1452,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
   };
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '4vh 16px', overflowY: 'auto' }}>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(21,23,61,.55)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '4vh 16px', overflowY: 'auto' }}>
       <div onClick={(event) => event.stopPropagation()} className="admin-panel" style={{ width: '100%', maxWidth: 980, margin: 'auto' }}>
         <div className="admin-panel-content">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
@@ -1547,7 +1548,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
           </div>
 
           {eventSelectionError && (
-            <div className="admin-detail-card" style={{ marginTop: 18, color: 'var(--danger-accent)', borderColor: 'rgba(255,77,109,0.18)', background: 'rgba(255,77,109,0.08)' }}>
+            <div className="admin-detail-card" style={{ marginTop: 18, color: 'var(--danger-accent)', borderColor: 'rgba(200,50,60,0.18)', background: 'rgba(200,50,60,0.08)' }}>
               {eventSelectionError}
             </div>
           )}
@@ -1582,7 +1583,7 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24, flexWrap: 'wrap' }}>
             <button onClick={onClose} className="admin-terminal-btn admin-mono">CANCEL</button>
-            <button onClick={save} disabled={saving} className="admin-terminal-btn admin-mono" style={{ background: 'rgba(6,38,124,0.18)' }}>
+            <button onClick={save} disabled={saving} className="admin-terminal-btn admin-mono" style={{ background: 'rgba(79,53,214,0.08)' }}>
               {saving ? 'SAVING...' : 'SAVE CHANGES'}
             </button>
           </div>
@@ -1606,10 +1607,10 @@ function MetricCard({ label, value, subcopy, detail }: { label: string; value: s
 function EventChip({ label, tone = 'default' }: { label: string; tone?: 'default' | 'info' | 'warn' }) {
   const style =
     tone === 'info'
-      ? { color: 'var(--cyan-accent)', background: 'rgba(0,229,255,0.10)', borderColor: 'rgba(0,229,255,0.20)' }
+      ? { color: 'var(--cyan-accent)', background: 'rgba(79,53,214,0.10)', borderColor: 'rgba(79,53,214,0.20)' }
       : tone === 'warn'
-        ? { color: 'var(--warning-accent)', background: 'rgba(255,183,3,0.10)', borderColor: 'rgba(255,183,3,0.20)' }
-        : { color: 'var(--neon-accent)', background: 'rgba(6,38,124,0.18)', borderColor: 'rgba(0,229,255,0.20)' };
+        ? { color: 'var(--warning-accent)', background: 'rgba(255,182,39,0.20)', borderColor: 'rgba(255,182,39,0.55)' }
+        : { color: 'var(--neon-accent)', background: 'rgba(79,53,214,0.08)', borderColor: 'rgba(79,53,214,0.20)' };
   return <span className="admin-chip admin-mono" style={style}>{label}</span>;
 }
 
@@ -1646,8 +1647,8 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
               className="admin-chip admin-mono"
               style={{
                 color: reg.on_spot ? 'var(--warning-accent)' : 'var(--cyan-accent)',
-                background: reg.on_spot ? 'rgba(255,183,3,0.08)' : 'rgba(0,229,255,0.08)',
-                borderColor: reg.on_spot ? 'rgba(255,183,3,0.22)' : 'rgba(0,229,255,0.20)',
+                background: reg.on_spot ? 'rgba(255,182,39,0.20)' : 'rgba(79,53,214,0.08)',
+                borderColor: reg.on_spot ? 'rgba(255,182,39,0.55)' : 'rgba(79,53,214,0.20)',
               }}
             >
               {onSpotLabel}
@@ -1655,9 +1656,9 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
             <span
               className="admin-chip admin-mono"
               style={{
-                color: collegeCategory.key === 'internal' ? '#74e7ff' : 'var(--warning-accent)',
-                background: collegeCategory.key === 'internal' ? 'rgba(116,231,255,0.08)' : 'rgba(255,183,3,0.08)',
-                borderColor: collegeCategory.key === 'internal' ? 'rgba(116,231,255,0.22)' : 'rgba(255,183,3,0.22)',
+                color: collegeCategory.key === 'internal' ? '#4F35D6' : 'var(--warning-accent)',
+                background: collegeCategory.key === 'internal' ? 'rgba(79,53,214,0.08)' : 'rgba(255,182,39,0.20)',
+                borderColor: collegeCategory.key === 'internal' ? 'rgba(79,53,214,0.22)' : 'rgba(255,182,39,0.55)',
               }}
             >
               {collegeCategory.label}
@@ -1693,12 +1694,12 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
           </div>
         </td>
         <td>
-          <span className="admin-chip admin-mono" style={{ color: reg.accommodation_required ? '#74e7ff' : 'var(--text-dim)', background: reg.accommodation_required ? 'rgba(116,231,255,0.10)' : 'rgba(255,255,255,0.03)', borderColor: reg.accommodation_required ? 'rgba(116,231,255,0.24)' : 'rgba(255,255,255,0.08)' }}>
+          <span className="admin-chip admin-mono" style={{ color: reg.accommodation_required ? '#4F35D6' : 'var(--text-dim)', background: reg.accommodation_required ? 'rgba(79,53,214,0.10)' : 'rgba(21,23,61,0.03)', borderColor: reg.accommodation_required ? 'rgba(79,53,214,0.24)' : 'rgba(21,23,61,0.08)' }}>
             {reg.accommodation_required ? 'REQUIRED' : 'NOT REQUIRED'}
           </span>
         </td>
         <td>
-          <span className="admin-chip admin-mono" style={{ color: reg.on_spot ? 'var(--warning-accent)' : 'var(--text-dim)', background: reg.on_spot ? 'rgba(255,183,3,0.10)' : 'rgba(255,255,255,0.03)', borderColor: reg.on_spot ? 'rgba(255,183,3,0.24)' : 'rgba(255,255,255,0.08)' }}>
+          <span className="admin-chip admin-mono" style={{ color: reg.on_spot ? 'var(--warning-accent)' : 'var(--text-dim)', background: reg.on_spot ? 'rgba(255,182,39,0.20)' : 'rgba(21,23,61,0.03)', borderColor: reg.on_spot ? 'rgba(255,182,39,0.55)' : 'rgba(21,23,61,0.08)' }}>
             {onSpotLabel}
           </span>
         </td>
@@ -1745,7 +1746,7 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
       </tr>
       {expanded && (
         <tr>
-          <td colSpan={9} style={{ padding: 20, borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(255,255,255,0.02)' }}>
+          <td colSpan={9} style={{ padding: 20, borderBottom: '1px solid rgba(21,23,61,0.05)', background: 'rgba(21,23,61,0.02)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
               <div>
                 <div className="admin-kicker admin-mono">TEAM DETAILS</div>
@@ -1757,8 +1758,8 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
                   className="admin-chip admin-mono"
                   style={{
                     color: reg.on_spot ? 'var(--warning-accent)' : 'var(--cyan-accent)',
-                    background: reg.on_spot ? 'rgba(255,183,3,0.08)' : 'rgba(0,229,255,0.08)',
-                    borderColor: reg.on_spot ? 'rgba(255,183,3,0.22)' : 'rgba(0,229,255,0.20)',
+                    background: reg.on_spot ? 'rgba(255,182,39,0.20)' : 'rgba(79,53,214,0.08)',
+                    borderColor: reg.on_spot ? 'rgba(255,182,39,0.55)' : 'rgba(79,53,214,0.20)',
                   }}
                 >
                   {onSpotLabel}
@@ -1766,9 +1767,9 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
                 <span
                   className="admin-chip admin-mono"
                   style={{
-                    color: collegeCategory.key === 'internal' ? '#74e7ff' : 'var(--warning-accent)',
-                    background: collegeCategory.key === 'internal' ? 'rgba(116,231,255,0.08)' : 'rgba(255,183,3,0.08)',
-                    borderColor: collegeCategory.key === 'internal' ? 'rgba(116,231,255,0.22)' : 'rgba(255,183,3,0.22)',
+                    color: collegeCategory.key === 'internal' ? '#4F35D6' : 'var(--warning-accent)',
+                    background: collegeCategory.key === 'internal' ? 'rgba(79,53,214,0.08)' : 'rgba(255,182,39,0.20)',
+                    borderColor: collegeCategory.key === 'internal' ? 'rgba(79,53,214,0.22)' : 'rgba(255,182,39,0.55)',
                   }}
                 >
                   {collegeCategory.label}
@@ -1883,7 +1884,7 @@ function LoginPage({ onLogin }: { onLogin: (session: AdminSession) => void }) {
                     </div>
                   </div>
 
-                  {error && <div className="admin-detail-card" style={{ color: 'var(--danger-accent)', borderColor: 'rgba(255,77,109,0.18)', background: 'rgba(255,77,109,0.08)' }}>{error}</div>}
+                  {error && <div className="admin-detail-card" style={{ color: 'var(--danger-accent)', borderColor: 'rgba(200,50,60,0.18)', background: 'rgba(200,50,60,0.08)' }}>{error}</div>}
 
                   <button type="submit" disabled={loading} className="admin-terminal-btn admin-mono admin-submit">
                     {loading ? 'AUTHENTICATING...' : 'ENTER DASHBOARD'}
@@ -1987,7 +1988,7 @@ function EventWiseRegistrations({ token }: { token: string }) {
                       color: 'inherit',
                       font: 'inherit',
                       borderColor: isOpen ? 'var(--cyan-accent)' : undefined,
-                      background: isOpen ? 'rgba(0,229,255,0.06)' : undefined,
+                      background: isOpen ? 'rgba(79,53,214,0.06)' : undefined,
                     }}
                   >
                     <div className="admin-kicker admin-mono" style={{ color: 'var(--text-dim)' }}>{event.category.toUpperCase()}{event.legacy ? ' · REMOVED EVENT' : ''}</div>
@@ -2250,11 +2251,11 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
       {toast && (
         <div style={{
           position: 'fixed', bottom: 28, right: 28, zIndex: 9999,
-          background: toast.ok ? 'rgba(0,229,255,0.12)' : 'rgba(255,77,109,0.12)',
-          border: `1px solid ${toast.ok ? 'rgba(0,229,255,0.4)' : 'rgba(255,77,109,0.4)'}`,
-          color: toast.ok ? '#00e5ff' : '#ff4d6d',
-          padding: '14px 22px', borderRadius: 14, fontFamily: 'JetBrains Mono, monospace',
-          fontSize: 13, fontWeight: 700, boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+          background: toast.ok ? '#E3F5EE' : '#FBE9EA',
+          border: `1px solid ${toast.ok ? 'rgba(18,128,92,0.35)' : 'rgba(200,50,60,0.35)'}`,
+          color: toast.ok ? '#12805C' : '#C8323C',
+          padding: '14px 22px', borderRadius: 14, fontFamily: 'inherit',
+          fontSize: 13, fontWeight: 700, boxShadow: '0 1px 2px rgba(21,23,61,.06), 0 12px 32px -12px rgba(21,23,61,.25)',
           maxWidth: 380,
         }}>
           {toast.ok ? '✅' : '❌'} {toast.msg}

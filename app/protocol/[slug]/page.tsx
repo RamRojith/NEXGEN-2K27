@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 import type { EventCoordinator, EventProtocol, ProtocolRule } from '@/lib/event-protocols';
 import { JUDGE_DECISION_NOTE, eventProtocols, getEventProtocol } from '@/lib/event-protocols';
 
 import BrochurePreview from './BrochurePreview';
-import ProtocolChrome from './ProtocolChrome';
+import SiteNav from '@/app/components/SiteNav';
+import SiteFooter from '@/app/components/SiteFooter';
+import DecodeText from '@/app/components/DecodeText';
+import DotGrid from '@/app/components/DotGrid';
+import EventTape from '@/app/components/EventTape';
 import styles from './page.module.css';
 
 type ProtocolPageProps = {
@@ -41,12 +45,12 @@ export async function generateMetadata({ params }: ProtocolPageProps): Promise<M
 
   if (!protocol) {
     return {
-      title: 'Protocol Not Found | NEXGEN AI 2K27',
+      title: 'Event Not Found | NEXGEN AI 2K27',
     };
   }
 
   return {
-    title: `${protocol.title} Protocol | NEXGEN AI 2K27`,
+    title: `${protocol.title} Rules and Details | NEXGEN AI 2K27`,
     description: protocol.about,
   };
 }
@@ -69,10 +73,6 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     ...(protocol.rules.length > 0 ? [{ title: '', rules: protocol.rules }] : []),
     ...(protocol.ruleSections ?? []),
   ];
-  // Events whose rules are all plain sentences keep the original three-column layout.
-  const usesPlainRuleLayout =
-    !protocol.ruleSections && protocol.rules.every((rule) => typeof rule === 'string');
-  const ruleGroups = splitIntoBalancedGroups(ruleSections[0]?.rules ?? [], 3);
   const coordinatorEntries = [...protocol.studentCoordinators, ...protocol.staffCoordinators].filter(
     (coordinator) => coordinator.name.trim().length > 0
   );
@@ -89,277 +89,142 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
   );
   const orderedCoordinatorGroups = [
     studentIncharges.length > 0
-      ? {
-          key: 'student-incharge',
-          title: 'Student Co-ordinators',
-          coordinators: studentIncharges,
-          variant: 'lead' as const,
-        }
+      ? { key: 'student-incharge', title: 'Student Co-ordinators', coordinators: studentIncharges }
       : null,
     studentCoordinators.length > 0
-      ? {
-          key: 'student-coordinators',
-          title: 'Student Co-ordinators',
-          coordinators: studentCoordinators,
-          variant: 'default' as const,
-        }
+      ? { key: 'student-coordinators', title: 'Student Co-ordinators', coordinators: studentCoordinators }
       : null,
     facultyIncharges.length > 0
-      ? {
-          key: 'faculty-incharge',
-          title: 'Faculty Co-ordinators',
-          coordinators: facultyIncharges,
-          variant: 'faculty' as const,
-        }
+      ? { key: 'faculty-incharge', title: 'Faculty Co-ordinators', coordinators: facultyIncharges }
       : null,
     ...otherCoordinatorGroups.map((group) => ({
       key: group.role,
       title: getCoordinatorLabel(group.role),
       coordinators: group.coordinators,
-      variant: 'default' as const,
     })),
   ].filter((group): group is NonNullable<typeof group> => group !== null);
   const brochureImage = resolveBrochureImage(protocol);
+  const otherEvents = eventProtocols.filter((event) => event.slug !== protocol.slug);
 
   return (
-    <ProtocolChrome>
+    <div className="nx">
+      <SiteNav />
       <main className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.navRow}>
-            <Link href="/" className={styles.backLink}>
-              Back to Home
-            </Link>
-          </div>
+        <DotGrid className={styles.heroDots} dotSize={4} gap={22} baseColor="#DCD6F5" activeColor="#4F35D6" proximity={130} fade={0.7} clickShock={false} />
+        <div className="nx-container">
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/#events">Events</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{protocol.title}</span>
+          </nav>
 
           <section className={styles.hero}>
-            <p className={styles.heroTagline}>{`// ${protocol.category} Event Protocol`}</p>
-            <h1 className={styles.heroTitle}>{protocol.title}</h1>
-            <p className={styles.heroSubtitle}>{protocol.tagline}</p>
-            <div className={styles.organization}>
-              <p>
-                Hosted by <strong>Ramco Institute of Technology</strong>, Rajapalayam.
-              </p>
-              <p>
-                Department of <strong>Artificial Intelligence and Data Science</strong>.
-              </p>
-            </div>
-          </section>
-
-          <section className={styles.terminalGrid}>
-            <SnapshotCard label="Event Overview" value={protocol.format} />
-            <SnapshotCard label="Team Size" value={protocol.teamSize} />
-          </section>
-
-          <section className={styles.brochureSection}>
-            <div className={styles.brochureCard}>
-              <div className={styles.brochureCopy}>
-                <p className={styles.brochureKicker}>Event Brochure</p>
-                <h2 className={styles.brochureTitle}>{protocol.title}</h2>
-                <p className={styles.brochureSubtitle}>
-                  The event brochure below is loaded directly from the image path configured in
-                  `event-protocols.ts`.
-                </p>
+            <div className={styles.heroCopy}>
+              <div className={styles.chips}>
+                <span className="nx-chip">{protocol.category} event</span>
+                {protocol.category === 'Technical' && <span className="nx-chip is-amber">₹8,000 prizes</span>}
               </div>
-
+              <h1 className={styles.title}>{protocol.title}</h1>
+              <p className={styles.tagline}>{protocol.tagline}</p>
+              <p className={styles.about}>{protocol.about}</p>
+              <div className={styles.actions}>
+                <Link href="/?register=1" className="btn-neon">Register your team</Link>
+                <Link href="/#events" className="btn-outline">All events</Link>
+              </div>
+            </div>
+            <div className={styles.poster}>
               <BrochurePreview brochureImage={brochureImage} title={protocol.title} />
+              <p className={styles.posterHint}>Select the poster to view it full size.</p>
             </div>
           </section>
 
-          <section className={styles.instructionSection}>
-            <div className={styles.instructionContent}>
-              <h2 className={styles.sectionTitle}>System Protocols</h2>
+          <dl className={`${styles.facts} nx-reveal`}>
+            <div><dt>Event overview</dt><dd>{protocol.format}</dd></div>
+            <div><dt>Team size</dt><dd>{protocol.teamSize}</dd></div>
+            <div><dt>Venue</dt><dd>{protocol.venue}</dd></div>
+            <div><dt>Date</dt><dd>29 January 2027, reporting 9:00 AM</dd></div>
+          </dl>
 
-              <div className={styles.cards}>
-                <ProtocolSurfaceCard
-                  code="PRO-01"
-                  status="RULESET"
-                  icon={<RulesIcon />}
-                  section="Rules"
-                  title="Rules of the Event"
-                  subtitle="Read the event instructions carefully before participating."
-                >
-                  {usesPlainRuleLayout ? (
-                    <div className={styles.ruleColumns}>
-                      {ruleGroups.map((rules, groupIndex) => {
-                        const startIndex = ruleGroups
-                          .slice(0, groupIndex)
-                          .reduce((count, currentGroup) => count + currentGroup.length, 0);
+          <section className={styles.section} aria-labelledby="rules-heading">
+            <div className={styles.sectionHead}>
+              <h2 id="rules-heading" className="nx-heading"><DecodeText text="Rules" /></h2>
+              <p className="nx-lead">Read the event instructions carefully before participating.</p>
+            </div>
+            <div className={styles.ruleSections}>
+              {ruleSections.map((section, sectionIndex) => (
+                <div key={`rule-section-${sectionIndex}`}>
+                  {section.title ? <h3 className={styles.ruleSectionTitle}>{section.title}</h3> : null}
+                  <ol className={styles.ruleList}>
+                    {section.rules.map((rule, index) => (
+                      <li key={`rule-${sectionIndex}-${index}`} className={`${styles.ruleItem} nx-reveal`}>
+                        <span className={styles.ruleIndex}>{index + 1}</span>
+                        <RuleContent rule={rule} />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+            <p className={`${styles.ruleNote} nx-reveal`}>
+              <strong>{JUDGE_DECISION_NOTE.label}:</strong> {JUDGE_DECISION_NOTE.value}
+            </p>
+          </section>
 
-                        return (
-                          <div key={`rule-column-${groupIndex}`} className={styles.ruleColumn}>
-                            <ol className={styles.ruleList}>
-                              {rules.map((rule, index) => (
-                                <li key={`PRO-01-${startIndex + index}`} className={styles.ruleItem}>
-                                  <span className={styles.ruleIndex}>
-                                    {String(startIndex + index + 1).padStart(2, "0")}
-                                  </span>
-                                  <RuleContent rule={rule} />
-                                </li>
-                              ))}
-                            </ol>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className={styles.ruleSections}>
-                      {ruleSections.map((section, sectionIndex) => (
-                        <div key={`rule-section-${sectionIndex}`} className={styles.ruleSection}>
-                          {section.title ? <h3 className={styles.ruleSectionTitle}>{section.title}</h3> : null}
-                          <ol className={styles.ruleGrid}>
-                            {section.rules.map((rule, index) => (
-                              <li key={`rule-${sectionIndex}-${index}`} className={styles.ruleItem}>
-                                <span className={styles.ruleIndex}>{String(index + 1).padStart(2, "0")}</span>
-                                <RuleContent rule={rule} />
-                              </li>
-                            ))}
-                          </ol>
+          <section className={styles.section} aria-labelledby="coordinators-heading">
+            <div className={styles.sectionHead}>
+              <h2 id="coordinators-heading" className="nx-heading"><DecodeText text="Co-ordinators" /></h2>
+              <p className="nx-lead">The people running {protocol.title} on the day.</p>
+            </div>
+            {coordinatorEntries.length > 0 ? (
+              <div className={styles.coordinatorGroups}>
+                {orderedCoordinatorGroups.map((group) => (
+                  <div key={group.key}>
+                    <h3 className={styles.groupTitle}>{group.title}</h3>
+                    <div className={styles.people}>
+                      {group.coordinators.map((coordinator, index) => (
+                        <div key={`${group.key}-${coordinator.name}-${index}`} className={`${styles.person} nx-reveal`}>
+                          <p className={styles.personName}>{coordinator.name}</p>
+                          {coordinator.contact ? (
+                            <a href={`tel:${coordinator.contact.replace(/\s+/g, '')}`} className={styles.personPhone}>
+                              {coordinator.contact}
+                            </a>
+                          ) : null}
                         </div>
                       ))}
                     </div>
-                  )}
-                  <p className={styles.ruleNote}>
-                    <span className={styles.ruleNoteLabel}>{JUDGE_DECISION_NOTE.label}:</span>{' '}
-                    <span className={styles.ruleNoteValue}>{JUDGE_DECISION_NOTE.value}</span>
-                  </p>
-                </ProtocolSurfaceCard>
-
-                <ProtocolSurfaceCard
-                  code="PRO-02"
-                  status="SYNCED"
-                  icon={<CoordinatorIcon />}
-                  section="Co-ordinators"
-                  title="Co-ordinator Details"
-                >
-                  {coordinatorEntries.length > 0 ? (
-                    <div className={styles.coordinatorColumns}>
-                      {orderedCoordinatorGroups.map((group) => (
-                        <div key={group.key} className={styles.coordinatorGroup}>
-                          <div className={styles.coordinatorGroupHeader}>
-                            <h3 className={styles.coordinatorGroupTitle}>{group.title}</h3>
-                            <span className={styles.groupCount}>
-                              {String(group.coordinators.length).padStart(2, '0')}
-                            </span>
-                          </div>
-                          <div className={styles.groupStack}>
-                            {group.coordinators.map((coordinator, index) => (
-                              <CoordinatorCard
-                                key={`${group.key}-${coordinator.name}-${index}`}
-                                coordinator={coordinator}
-                                variant={group.variant}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className={styles.aboutText}>Coordinator details will be updated soon.</p>
-                  )}
-                </ProtocolSurfaceCard>
+                  </div>
+                ))}
               </div>
+            ) : (
+              <p className="nx-lead">Coordinator details will be updated soon.</p>
+            )}
+          </section>
+
+          <section className={styles.section} aria-labelledby="more-heading">
+            <div className={styles.sectionHead}>
+              <h2 id="more-heading" className="nx-heading"><DecodeText text="More events" /></h2>
+            </div>
+            <div className={styles.moreGrid}>
+              {otherEvents.map((event) => (
+                <Link key={event.slug} href={`/protocol/${event.slug}`} className={`${styles.moreCard} nx-reveal`}>
+                  <span className={styles.moreThumb}>
+                    <Image src={resolveBrochureImage(event)} alt="" fill sizes="96px" />
+                  </span>
+                  <span>
+                    <strong>{event.title}</strong>
+                    <small>{event.category}</small>
+                  </span>
+                </Link>
+              ))}
             </div>
           </section>
         </div>
+        <EventTape />
       </main>
-    </ProtocolChrome>
-  );
-}
-
-function SnapshotCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.terminalCard}>
-      <div className={styles.terminalLabel}>{label}</div>
-      <div className={styles.terminalValue}>{value}</div>
+      <SiteFooter />
     </div>
-  );
-}
-
-function ProtocolSurfaceCard({
-  code,
-  status,
-  icon,
-  section,
-  title,
-  subtitle,
-  children,
-}: {
-  code: string;
-  status: string;
-  icon: ReactNode;
-  section: string;
-  title: string;
-  subtitle?: string;
-  children: ReactNode;
-}) {
-  return (
-    <article className={styles.card}>
-      <div className={styles.cardScanLine} />
-      <div className={styles.cardTopBar}>
-        <span>{code}</span>
-        <span>{`STATUS: ${status}`}</span>
-      </div>
-
-      <div className={styles.cardLead}>
-        <div className={styles.cardIcon}>{icon}</div>
-        <div className={styles.cardHeader}>
-          <p className={styles.cardSection}>{section}</p>
-          <h2 className={styles.cardTitle}>{title}</h2>
-          {subtitle && <p className={styles.cardSubtitle}>{subtitle}</p>}
-        </div>
-      </div>
-
-      <div className={styles.cardBody}>{children}</div>
-    </article>
-  );
-}
-
-function CoordinatorCard({
-  coordinator,
-  variant = 'default',
-}: {
-  coordinator: EventCoordinator;
-  variant?: 'default' | 'lead' | 'faculty';
-}) {
-  const cardClassName =
-    variant === 'lead'
-      ? `${styles.coordinatorCard} ${styles.coordinatorCardLead}`
-      : variant === 'faculty'
-        ? `${styles.coordinatorCard} ${styles.coordinatorCardFaculty}`
-        : styles.coordinatorCard;
-
-  return (
-    <div className={cardClassName}>
-      <p className={styles.coordinatorRole}>{getCoordinatorLabel(coordinator.role)}</p>
-      <p className={styles.coordinatorName}>{coordinator.name}</p>
-      {coordinator.contact ? (
-        <a href={`tel:${coordinator.contact}`} className={styles.coordinatorContact}>
-          {coordinator.contact}
-        </a>
-      ) : (
-        <p className={styles.coordinatorMeta}></p>
-      )}
-    </div>
-  );
-}
-
-function RulesIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points="9 11 12 14 22 4" />
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-  );
-}
-
-function CoordinatorIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
   );
 }
 
@@ -397,22 +262,6 @@ function getCoordinatorLabel(role: string) {
   if (role === 'Faculty Incharge' || role === 'Faculty Coordinator') return 'Faculty Co-ordinators';
   if (role === 'Student Incharge' || role === 'Student Coordinator') return 'Student Co-ordinators';
   return role;
-}
-
-function splitIntoBalancedGroups<T>(items: T[], preferredGroupCount: number) {
-  const groupCount = Math.max(1, Math.min(preferredGroupCount, items.length));
-  const baseSize = Math.floor(items.length / groupCount);
-  const extraItems = items.length % groupCount;
-  const groups: T[][] = [];
-  let startIndex = 0;
-
-  for (let groupIndex = 0; groupIndex < groupCount; groupIndex += 1) {
-    const currentSize = baseSize + (groupIndex < extraItems ? 1 : 0);
-    groups.push(items.slice(startIndex, startIndex + currentSize));
-    startIndex += currentSize;
-  }
-
-  return groups;
 }
 
 function groupCoordinatorsByRole(coordinators: EventCoordinator[]) {
