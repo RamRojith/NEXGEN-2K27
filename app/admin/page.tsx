@@ -577,8 +577,6 @@ function buildStatsSheetPageMarkup(
   stats: {
     total: number;
     totalMembers: number;
-    accommodationCount: number;
-    accommodationMembers: number;
     internalCollegeTeams: number;
     internalCollegeMembers: number;
     externalCollegeTeams: number;
@@ -682,7 +680,6 @@ function buildStatsSheetPageMarkup(
               <h3>Overall Metrics</h3>
               <div class="stat-row"><span>Total ${escapeHtml(totalLabel)} Teams</span><strong>${stats.total}</strong></div>
               <div class="stat-row"><span>Total ${escapeHtml(totalLabel)} Participants</span><strong>${stats.totalMembers}</strong></div>
-              <div class="stat-row"><span>Accommodation Req.</span><strong>${stats.accommodationCount} teams / ${stats.accommodationMembers} members</strong></div>
             </div>
             
             <div class="summary-card">
@@ -733,7 +730,6 @@ function buildTeamDetailsSheetPageMarkup(
     const events = [...reg.technical_event, ...reg.non_technical_event, ...reg.optional_events].map(getEventDisplayName).join(', ');
     const status = getRegistrationReviewStatus(reg);
     const tags = [
-      reg.accommodation_required ? 'Accommodation' : '',
       reg.on_spot ? 'On-Spot' : '',
       status.key === 'verified' ? 'Verified' : 'Pending'
     ].filter(Boolean).join(' | ');
@@ -878,8 +874,6 @@ async function buildStatsPdfContent(
     return {
       total: subset.length,
       totalMembers: subset.reduce((s, r) => s + getRegistrationMemberCount(r), 0),
-      accommodationCount: subset.filter(r => r.accommodation_required).length,
-      accommodationMembers: subset.filter(r => r.accommodation_required).reduce((s, r) => s + getRegistrationMemberCount(r), 0),
       internalCollegeTeams: internal.length,
       internalCollegeMembers: internal.reduce((s, r) => s + getRegistrationMemberCount(r), 0),
       externalCollegeTeams: external.length,
@@ -1096,7 +1090,6 @@ function getRegistrationSearchBlob(reg: Reg) {
     reg.member_4_phone || '',
     reg.transaction_hash_id || '',
     reg.payment_proof_storage_id || '',
-    reg.accommodation_required ? 'accommodation required' : 'accommodation not required',
     reg.on_spot === true ? 'on spot walk in offline cash' : 'online registration',
     reg.is_ramco_team === true ? 'internal college ramco rit' : 'external college other',
     status.label,
@@ -1554,23 +1547,6 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
           )}
 
           <div style={{ marginTop: 18 }}>
-            <label className="admin-label admin-mono">Accommodation</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {[true, false].map((value) => (
-                <button
-                  key={String(value)}
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, accommodation_required: value }))}
-                  className="admin-filter-btn admin-mono"
-                  data-active={(form.accommodation_required ?? false) === value}
-                >
-                  {value ? 'REQUIRED' : 'NOT REQUIRED'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ marginTop: 18 }}>
             <label className="admin-label admin-mono" style={{ color: 'var(--warning-accent)' }}>Payment Status</label>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {([undefined, true, false] as const).map((value) => (
@@ -1694,11 +1670,6 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
           </div>
         </td>
         <td>
-          <span className="admin-chip admin-mono" style={{ color: reg.accommodation_required ? '#4F35D6' : 'var(--text-dim)', background: reg.accommodation_required ? 'rgba(79,53,214,0.10)' : 'rgba(21,23,61,0.03)', borderColor: reg.accommodation_required ? 'rgba(79,53,214,0.24)' : 'rgba(21,23,61,0.08)' }}>
-            {reg.accommodation_required ? 'REQUIRED' : 'NOT REQUIRED'}
-          </span>
-        </td>
-        <td>
           <span className="admin-chip admin-mono" style={{ color: reg.on_spot ? 'var(--warning-accent)' : 'var(--text-dim)', background: reg.on_spot ? 'rgba(255,182,39,0.20)' : 'rgba(21,23,61,0.03)', borderColor: reg.on_spot ? 'rgba(255,182,39,0.55)' : 'rgba(21,23,61,0.08)' }}>
             {onSpotLabel}
           </span>
@@ -1746,7 +1717,7 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
       </tr>
       {expanded && (
         <tr>
-          <td colSpan={9} style={{ padding: 20, borderBottom: '1px solid rgba(21,23,61,0.05)', background: 'rgba(21,23,61,0.02)' }}>
+          <td colSpan={8} style={{ padding: 20, borderBottom: '1px solid rgba(21,23,61,0.05)', background: 'rgba(21,23,61,0.02)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
               <div>
                 <div className="admin-kicker admin-mono">TEAM DETAILS</div>
@@ -1792,7 +1763,6 @@ function RegRow({ reg, onEdit, onDelete, onVerify, verifyingId }: { reg: Reg; on
               <DetailBlock label="Technical Events" value={reg.technical_event.length ? reg.technical_event.map(getEventDisplayName).join(', ') : '-'} />
               <DetailBlock label="Non-Technical Events" value={reg.non_technical_event.length ? reg.non_technical_event.map(getEventDisplayName).join(', ') : '-'} />
               <DetailBlock label="Optional Events" value={reg.optional_events.length ? reg.optional_events.map(getEventDisplayName).join(', ') : '-'} />
-              <DetailBlock label="Accommodation" value={reg.accommodation_required ? 'Required' : 'Not Required'} />
               <DetailBlock label="On Spot" value={reg.on_spot ? 'Yes - Rs. 450 per member' : 'No'} />
               <DetailBlock label="Registration Type" value={registrationTypeLabel} />
               <DetailBlock label="Transaction ID" value={<span className="admin-mono">{paymentLabel}</span>} />
@@ -2134,8 +2104,6 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
     totalMembers,
     verified: items.filter((registration) => getRegistrationReviewStatus(registration).key === 'verified').length,
     pending: items.filter((registration) => getRegistrationReviewStatus(registration).key === 'pending').length,
-    accommodationCount: items.filter((registration) => registration.accommodation_required).length,
-    accommodationMembers: items.filter((registration) => registration.accommodation_required).reduce((sum, registration) => sum + getRegistrationMemberCount(registration), 0),
     internalCollegeTeams: internalCollegeTeams.length,
     internalCollegeMembers: internalCollegeTeams.reduce((sum, registration) => sum + getRegistrationMemberCount(registration), 0),
     externalCollegeTeams: externalCollegeTeams.length,
@@ -2366,7 +2334,6 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
                     <th>Team</th>
                     <th>Members</th>
                     <th>Events</th>
-                    <th>Accommodation</th>
                     <th>On Spot</th>
                     <th>Status</th>
                     <th>Proof</th>

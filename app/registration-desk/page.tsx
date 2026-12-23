@@ -12,7 +12,6 @@ type DeskForm = {
   team_name: string;
   college_name: string;
   is_ramco_team: boolean;
-  accommodation_required: boolean;
   payment_id: string;
   member_1_name: string;
   member_1_college_id: string;
@@ -63,7 +62,6 @@ const INITIAL_FORM: DeskForm = {
   team_name: '',
   college_name: '',
   is_ramco_team: false,
-  accommodation_required: false,
   payment_id: '',
   member_1_name: '',
   member_1_college_id: '',
@@ -384,7 +382,6 @@ export default function RegistrationDeskPage() {
         token: session?.token ?? '',
         team_name: form.team_name.trim(),
         college_name: college,
-        accommodation_required: form.accommodation_required,
         is_ramco_team: form.is_ramco_team,
         transaction_hash_id: paymentId,
         member_1_name: form.member_1_name.trim(),
@@ -527,7 +524,6 @@ export default function RegistrationDeskPage() {
               <div className="desk-action-row" style={{ marginTop: 14 }}>
                 <button className="desk-chip desk-mono" type="button" data-active={form.is_ramco_team !== true} onClick={() => setForm((prev) => ({ ...prev, is_ramco_team: false, college_name: prev.college_name === RAMCO_COLLEGE_NAME ? '' : prev.college_name }))}>EXTERNAL TEAM</button>
                 <button className="desk-chip desk-mono" type="button" data-active={form.is_ramco_team === true} onClick={() => setForm((prev) => ({ ...prev, is_ramco_team: true, college_name: RAMCO_COLLEGE_NAME, payment_id: '' }))}>RAMCO TEAM</button>
-                <button className="desk-chip desk-mono" type="button" data-active={form.accommodation_required} onClick={() => setForm((prev) => ({ ...prev, accommodation_required: !prev.accommodation_required }))}>{form.accommodation_required ? 'ACCOMMODATION REQUIRED' : 'NO ACCOMMODATION'}</button>
               </div>
             </div>
 

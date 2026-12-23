@@ -27,6 +27,33 @@ const LINKS = [
 /** Site header. On the home page pass onRegister to open the form in place; elsewhere it links home with ?register=1. */
 export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
+
+  // Marks the nav link of the section being read (home page only; other pages have none of these ids).
+  useEffect(() => {
+    const sections = LINKS.map((link) => document.getElementById(link.href.split('#')[1])).filter((el): el is HTMLElement => !!el);
+    if (!sections.length) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = atBottom ? sections[sections.length - 1].id : '';
+      // Measured from the header's bottom, so an open mobile menu (which pushes the page down) does not shift it.
+      const line = (document.querySelector('.nx-nav')?.getBoundingClientRect().bottom ?? 0) + window.innerHeight * 0.25;
+      if (!atBottom) for (const section of sections) if (section.getBoundingClientRect().top <= line) current = section.id;
+      setActive(current);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  const current = (href: string) => (href.endsWith(`#${active}`) && active ? 'location' : undefined);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
@@ -96,7 +123,8 @@ export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
     <header className="nx-nav">
       <div className="nx-nav-inner">
         <Link href="/" className="nx-brand">
-          <Image src="/Collegelogo.png" alt="Ramco Institute of Technology logo" width={34} height={40} />
+          <Image src="/nexgen-ai-logo.webp" alt="" width={44} height={44} className="nx-brand-logo" priority unoptimized />
+          <Image src="/Collegelogo.png" alt="Ramco Institute of Technology logo" width={34} height={40} className="nx-brand-crest" />
           <span>
             <strong>NEXGEN AI 2K27</strong>
             <small>Ramco Institute of Technology</small>
@@ -104,7 +132,7 @@ export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
         </Link>
         <nav className="nx-nav-links" aria-label="Sections">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href}>{link.label}</a>
+            <a key={link.href} href={link.href} aria-current={current(link.href)}>{link.label}</a>
           ))}
         </nav>
         {registerButton('is-desktop')}
@@ -123,7 +151,7 @@ export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
       <div className="nx-progress" aria-hidden="true" />
       <nav id="nx-menu-panel" className={`nx-menu-panel ${open ? 'is-open' : ''}`} aria-label="Menu">
         {LINKS.map((link) => (
-          <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>
+          <a key={link.href} href={link.href} aria-current={current(link.href)} onClick={() => setOpen(false)}>{link.label}</a>
         ))}
         {registerButton('')}
       </nav>

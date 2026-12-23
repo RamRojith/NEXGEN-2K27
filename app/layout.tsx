@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./site.css";
-import { Geist, Outfit, Space_Grotesk, Unbounded, Instrument_Sans } from "next/font/google";
+import { Geist, Outfit, Space_Grotesk, Unbounded, Instrument_Sans, Bricolage_Grotesque } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { getToken } from "@/lib/auth-server";
@@ -11,6 +11,8 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-body-family" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading-family" });
 const unbounded = Unbounded({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display-family" });
 const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-text-family" });
+// Accent face, used only for taglines (see --accent in site.css).
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-accent-family" });
 
 export const metadata: Metadata = {
   title: "NEXGEN AI 2K27 — National Level Technical Symposium",
@@ -29,7 +31,7 @@ export default async function RootLayout({
 }>) {
   const token = await getToken();
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, outfit.variable, spaceGrotesk.variable, unbounded.variable, instrumentSans.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, outfit.variable, spaceGrotesk.variable, unbounded.variable, instrumentSans.variable, bricolage.variable)}>
       <head>
         {/* Decides before first paint whether the home page opening sequence plays: every load of the home
             page, except with reduced motion or a deep link (#section, ?register=1). It starts at the top of

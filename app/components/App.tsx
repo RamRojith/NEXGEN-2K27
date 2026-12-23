@@ -122,7 +122,6 @@ const FAQS = [
   { q: 'Can we register on the event day?', a: 'Yes. On-spot registration is available at the registration desk at ₹450 per participant.' },
   { q: 'Which events have cash prizes?', a: 'Cash prizes are provided only for technical events, with ₹8,000 in prizes for each technical event.' },
   { q: 'Is food provided?', a: 'Lunch and refreshments are provided for all participants.' },
-  { q: 'Is accommodation available?', a: 'You can request it by ticking "Our team needs accommodation" in the registration form.' },
   { q: 'What should we bring?', a: 'Your college ID card, which is mandatory, and your own laptop.' },
   { q: 'How do we know our registration is confirmed?', a: 'Select Check registration status and enter your team name. The payment status changes to Verified once the organizers confirm your payment.' },
 ];
@@ -188,7 +187,22 @@ export default function App() {
             <div className="hero-copy">
               <span className="nx-chip hero-kicker">A National Level Technical Symposium</span>
               <h1 className="hero-title">
-                <span className="hero-word">NEXGEN AI</span>
+                <span className="hero-word">
+                  <span className="sr-only">NEXGEN AI</span>
+                  {/* Letters blur in one by one (site.css); each word stays unbroken. */}
+                  <span aria-hidden="true">
+                    {['NEXGEN', 'AI'].map((word, w) => (
+                      <React.Fragment key={word}>
+                        {w > 0 && ' '}
+                        <span className="hero-word-part">
+                          {word.split('').map((ch, c) => (
+                            <span key={c} className="hero-char" style={{ '--i': w * 7 + c } as React.CSSProperties}>{ch}</span>
+                          ))}
+                        </span>
+                      </React.Fragment>
+                    ))}
+                  </span>
+                </span>
                 <TechText text="2K27" className="hero-year" color="#4F35D6" accentColor="#8B6CFF" fontWeight={800} fontSize={320} letterSpacing={-0.02} align="left" intro={yearIntro} />
               </h1>
               <p className="hero-theme">The Intelligent Era</p>
@@ -614,7 +628,6 @@ interface RegFormData {
   team_name: string;
   college_name: string;
   is_ramco_team: boolean;
-  accommodation_required: boolean;
   member_1_name: string;
   member_1_college_id: string;
   member_1_email: string;
@@ -644,7 +657,6 @@ interface RegistrationSuccessSummary {
   college_name: string;
   technical_event: string[];
   non_technical_event: string[];
-  accommodation_required: boolean;
   payment_id?: string;
   is_ramco_team: boolean;
   team_member_count: number;
@@ -660,7 +672,7 @@ const MAX_TEAM_MEMBERS = 4;
 const REGISTRATION_FEE_PER_MEMBER = 400;
 
 const INITIAL_REG_FORM_DATA: RegFormData = {
-  team_name: '', college_name: '', is_ramco_team: false, accommodation_required: false,
+  team_name: '', college_name: '', is_ramco_team: false,
   member_1_name: '', member_1_college_id: '', member_1_email: '', member_1_phone: '',
   member_2_name: '', member_2_college_id: '', member_2_email: '', member_2_phone: '',
   member_3_name: '', member_3_college_id: '', member_3_email: '', member_3_phone: '',
@@ -975,7 +987,6 @@ function RegistrationModal({ onClose }: ModalProps) {
       await submitRegistration({
         team_name: formData.team_name,
         college_name: normalizedCollegeName,
-        accommodation_required: formData.accommodation_required,
         member_1_name: formData.member_1_name,
         member_1_college_id: formData.member_1_college_id,
         member_1_email: formData.member_1_email,
@@ -1009,7 +1020,6 @@ function RegistrationModal({ onClose }: ModalProps) {
         college_name: normalizedCollegeName,
         technical_event: formData.technical_event,
         non_technical_event: formData.non_technical_event,
-        accommodation_required: formData.accommodation_required,
         payment_id: paymentRequired ? formData.payment_id.trim() : undefined,
         is_ramco_team: formData.is_ramco_team,
         team_member_count: teamMemberCount,
@@ -1072,21 +1082,6 @@ function RegistrationModal({ onClose }: ModalProps) {
                 </label>
                 <p className="ramco-toggle-help">
                   Tick this to skip payment details.
-                </p>
-              </div>
-              <div className="ramco-toggle-wrap">
-                <label className={`selection-option tech ramco-toggle-label ${formData.accommodation_required ? 'is-selected' : ''}`}>
-                  <input
-                    type="checkbox"
-                    name="accommodation_required"
-                    checked={formData.accommodation_required}
-                    onChange={handleChange}
-                    className="selection-checkbox tech"
-                  />
-                  <span className="selection-option-text">Our team needs accommodation</span>
-                </label>
-                <p className="ramco-toggle-help">
-                  Tick this if the organizers should arrange accommodation for your team.
                 </p>
               </div>
             </div>
@@ -1213,6 +1208,10 @@ function RegistrationModal({ onClose }: ModalProps) {
                       Pay from single account for the entire team.
                     </p>
                   </div>
+                  <figure className="payment-qr">
+                    <Image src="/payment-qr.png" alt="UPI QR code to pay RIT OTHER FEES" width={196} height={196} unoptimized />
+                    <figcaption>Scan with any UPI app<br /><span>UPI ID: ritotherfees700@fbl</span></figcaption>
+                  </figure>
                 </div>
 
                 <div className="form-grid">
@@ -1278,10 +1277,6 @@ function RegistrationModal({ onClose }: ModalProps) {
               <div className="success-popup-item">
                 <span>Non-Technical</span>
                 <strong>{successSummary.non_technical_event.map(getEventDisplayName).join(', ')}</strong>
-              </div>
-              <div className="success-popup-item">
-                <span>Accommodation</span>
-                <strong>{successSummary.accommodation_required ? 'Required' : 'Not Required'}</strong>
               </div>
               {successSummary.payment_id && (
                 <div className="success-popup-item success-popup-item-wide">
@@ -1412,7 +1407,6 @@ function StatusCheckModal({ onClose }: ModalProps) {
                 <div className="status-row"><dt>College</dt><dd>{result.college_name}</dd></div>
                 <div className="status-row"><dt>Payment status</dt><dd><span className={`status-chip ${paymentStatus?.tone ?? 'pending'}`}>{paymentStatus?.label ?? 'PENDING'}</span></dd></div>
                 <div className="status-row"><dt>Registration</dt><dd>{isOnSpotRegistration ? 'On-spot' : 'Online'}</dd></div>
-                <div className="status-row"><dt>Accommodation</dt><dd>{result.accommodation_required ? 'Required' : 'Not required'}</dd></div>
                 <div className="status-row">
                   <dt>Members ({registeredMembers.length})</dt>
                   <dd>

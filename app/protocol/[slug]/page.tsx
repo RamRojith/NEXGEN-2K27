@@ -134,7 +134,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                 <Link href="/#events" className="btn-outline">All events</Link>
               </div>
             </div>
-            <div className={styles.poster}>
+            <div className={`${styles.poster} nx-reveal`}>
               <BrochurePreview brochureImage={brochureImage} title={protocol.title} />
               <p className={styles.posterHint}>Select the poster to view it full size.</p>
             </div>

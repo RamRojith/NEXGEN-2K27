@@ -32,13 +32,13 @@
   margin: 18px 0 0;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem); /* the longest name (HACKXPRESS) must fit its column on one line */
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.tagline { margin-top: 16px; font-family: var(--display); font-weight: 600; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.tagline { margin-top: 16px; font-family: var(--accent); font-weight: 700; font-size: clamp(1.15rem, 2.1vw, 1.4rem); letter-spacing: -0.01em; }
 .about { margin-top: 14px; color: var(--muted); font-size: 1.05rem; max-width: 36em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 

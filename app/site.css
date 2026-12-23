@@ -25,6 +25,7 @@
   --shadow-md: 0 1px 2px rgba(21, 23, 61, 0.05), 0 12px 32px -16px rgba(21, 23, 61, 0.18);
   --display: var(--font-display-family), 'Arial Black', sans-serif;
   --body: var(--font-text-family), system-ui, sans-serif;
+  --accent: var(--font-accent-family), var(--display);
   /* aliases still referenced by inline styles */
   --text-main: var(--text);
   --dim-gray: var(--muted);
@@ -63,7 +64,7 @@
   transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 .nx .btn-neon { background: var(--brand); color: #fff; border: 1px solid var(--brand); box-shadow: 0 8px 20px -10px rgba(79, 53, 214, 0.7); }
-.nx .btn-neon:hover:not(:disabled) { background: var(--brand-hover); transform: translateY(-1px); }
+.nx .btn-neon:hover:not(:disabled) { background: var(--brand-hover); transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(79, 53, 214, 0.75); }
 .nx .btn-neon:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .nx .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--line-strong); }
 .nx .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
@@ -88,12 +89,30 @@
   min-height: 64px;
 }
 .nx-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
-.nx-brand img { width: 34px; height: auto; }
+/* Symposium logo first, the college crest beside it, then the name. */
+.nx-brand .nx-brand-logo { width: 44px; height: 44px; flex: none; }
+.nx-brand .nx-brand-crest { width: 26px; height: auto; flex: none; }
 .nx-brand strong { display: block; font-family: var(--display); font-size: 0.95rem; line-height: 1.2; }
 .nx-brand small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
 .nx-nav-links { display: flex; gap: 26px; }
 .nx-nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
-.nx-nav-links a:hover { color: var(--brand); }
+.nx-nav-links a:hover, .nx-nav-links a[aria-current] { color: var(--brand); }
+/* Underline grows in on hover and stays under the section being read. */
+.nx-nav-links a { position: relative; }
+.nx-nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nx-nav-links a:hover::after, .nx-nav-links a[aria-current]::after { transform: scaleX(1); }
 .nx .nx-nav-cta { min-height: 40px; padding: 8px 20px; font-size: 0.95rem; }
 .nx-menu-btn {
   display: none;
@@ -224,6 +243,10 @@
 .hero-kicker { display: inline-flex; margin-bottom: 20px; }
 .hero-title { font-family: var(--display); font-weight: 800; line-height: 0.92; letter-spacing: -0.02em; margin: 0; }
 .hero-word { display: block; font-size: clamp(2.6rem, 6.4vw, 5.4rem); color: var(--text); }
+.hero-word-part { display: inline-block; white-space: nowrap; }
+/* Title reveal: each letter sharpens out of a blur in turn. With the opening sequence it starts when the page opens. */
+.hero-char { display: inline-block; animation: nx-char-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.15s + var(--i) * 55ms) both; }
+@keyframes nx-char-in { from { opacity: 0; filter: blur(12px); transform: translateY(0.25em) scale(1.06); } }
 /* TextCursor trail sits behind the hero; hero text lets the pointer through, controls stay clickable. */
 .nx .hero-cursor { position: absolute; inset: 0; width: auto; height: auto; }
 /* Aurora is the hero's moving background; it replaces the static colour tints. */
@@ -239,7 +262,7 @@
   width: 100%;
   margin: calc(var(--year-h) * -0.12) 0 calc(var(--year-h) * -0.1) -5%;
 }
-.hero-theme { margin-top: 18px; font-family: var(--display); font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 600; }
+.hero-theme { margin-top: 18px; font-family: var(--accent); font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 700; letter-spacing: -0.01em; }
 .hero-host { margin-top: 12px; max-width: 34em; color: var(--muted); font-size: 1.05rem; }
 .cta-container { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-copy > * { animation: nx-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -558,7 +581,12 @@
 .nx .selection-option-text { min-width: 0; line-height: 1.4; }
 .nx .selection-checkbox { width: 18px; height: 18px; padding: 0; margin: 0; flex-shrink: 0; accent-color: var(--brand); }
 .nx .selection-checkbox.non-tech { accent-color: #C98A00; }
-.nx .payment-panel { border-radius: 16px; border: 1px solid rgba(255, 182, 39, 0.55); background: var(--amber-tint); padding: 20px 22px; }
+.nx .payment-panel { border-radius: 16px; border: 1px solid rgba(255, 182, 39, 0.55); background: var(--amber-tint); padding: 20px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
+.nx .payment-panel-copy { flex: 1 1 280px; min-width: 0; }
+.nx .payment-qr { flex: 0 0 auto; margin: 0 auto; text-align: center; }
+.nx .payment-qr img { display: block; width: 196px; height: 196px; background: #fff; border-radius: 12px; border: 1px solid var(--line-strong); image-rendering: pixelated; }
+.nx .payment-qr figcaption { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text); line-height: 1.5; }
+.nx .payment-qr figcaption span { font-weight: 500; color: var(--muted); user-select: all; }
 .nx .payment-fee { font-weight: 600; }
 .nx .payment-total-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 10px 0 12px; }
 .nx .payment-total-label { color: var(--amber-text); font-size: 0.92rem; font-weight: 500; }
@@ -636,14 +664,23 @@
 @media (max-width: 980px) {
   .nx-nav-links, .nx .nx-nav-cta.is-desktop { display: none; }
   .nx-menu-btn { display: grid; }
+  /* Opens over the page (the sticky header is its frame), so the reader keeps their place. */
   .nx-menu-panel.is-open {
     display: grid;
     gap: 4px;
     padding: 8px 24px 18px;
     border-top: 1px solid var(--line);
     background: #fff;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    box-shadow: 0 22px 36px -22px rgba(21, 23, 61, 0.45);
   }
   .nx-menu-panel a { padding: 12px 4px; text-decoration: none; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .nx-menu-panel a[aria-current] { color: var(--brand); }
   .nx-menu-panel .btn-neon { margin-top: 12px; justify-self: start; }
 }
 @media (max-width: 760px) {
@@ -833,6 +870,8 @@
 
 /* ── Scroll reveal: SiteNav marks below-the-fold blocks hidden, then plays this once as each one enters the screen.
    Without JS nothing is hidden. Hover effects use transform, so translate here never fights them. ── */
+/* Nav links glide to their section (not while the opening sequence holds the page at the top). */
+@media (prefers-reduced-motion: no-preference) { html:not([data-intro='play']) { scroll-behavior: smooth; } }
 .nx [data-reveal='hidden'] { opacity: 0; }
 .nx [data-reveal='shown'] { animation: nx-reveal 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes nx-reveal { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
@@ -1060,5 +1099,7 @@ html[data-intro='play'] .paper-intro {
 .paper-intro-skip:hover, .paper-intro-skip:focus-visible { color: #fff; border-color: #fff; }
 /* The hero is shown in its final state from the start (it is what gets printed); its load animations stay off. */
 html[data-intro] .hero-copy > *, html[data-intro] .pass { animation: none; }
-/* Not on the sheet: the nav, the live aurora and everything below the hero come in after the handoff. */
+/* The title is not printed on the sheet: its letters wait, then blur in as the page opens. */
+html[data-intro='play'] .hero-char { opacity: 0; animation: none; }
+/* Not on the sheet: the nav (with the logo), the live aurora and everything below the hero come in after the handoff. */
 html:is([data-intro='play'], [data-intro='reveal']) :is(.nx-nav, .hero-aurora, #top > :not(.home-hero-wrap)) { opacity: 0; }
