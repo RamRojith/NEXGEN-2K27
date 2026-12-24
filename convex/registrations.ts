@@ -33,8 +33,8 @@ const withCurrentEventNames = <T extends { technical_event: string[]; non_techni
 
 const hasNoDuplicates = (events: string[]) => new Set(events).size === events.length;
 
-// New registrations: exactly 1 technical event and at least 1 non-technical event.
-// Admin edits (strict = false) only check that the events are known, so older registrations stay editable.
+// New registrations: exactly 1 technical event and up to 2 non-technical events.
+// Admin edits keep the legacy technical option available, and all writes enforce the non-technical cap.
 const assertValidEventSelection = (
   technicalEvents: string[],
   nonTechnicalEvents: string[],
@@ -50,6 +50,9 @@ const assertValidEventSelection = (
   ) {
     throw new Error("Invalid non-technical event selection.");
   }
+  if (nonTechnicalEvents.length > 2) {
+    throw new Error("You can select a maximum of 2 non-technical events.");
+  }
   if (!strict) {
     if (technicalEvents.length > 2) throw new Error("A team can have at most 2 technical events.");
     return;
@@ -58,9 +61,6 @@ const assertValidEventSelection = (
     throw new Error(
       technicalEvents.length > 1 ? "Only 1 Technical Event can be selected." : "Select 1 Technical Event."
     );
-  }
-  if (nonTechnicalEvents.length < 1) {
-    throw new Error("Select at least 1 Non-Technical Event.");
   }
 };
 
@@ -193,7 +193,7 @@ const normalizeAndValidateTeamMembers = <T extends RegistrationMemberFields>(
     { label: "Team name", value: normalized.team_name },
     { label: "College name", value: normalized.college_name },
     { label: "Member 1 name", value: normalized.member_1_name },
-    { label: "Member 1 college ID", value: normalized.member_1_college_id },
+    { label: "Member 1 Register Number", value: normalized.member_1_college_id },
     { label: "Member 1 email", value: normalized.member_1_email },
   ];
 
@@ -237,7 +237,7 @@ const normalizeAndValidateTeamMembers = <T extends RegistrationMemberFields>(
       continue;
     }
     if (filled !== fields.length) {
-      throw new Error(`Member ${member.index} details are incomplete. Fill name, college ID, email, and phone.`);
+      throw new Error(`Member ${member.index} details are incomplete. Fill name, Register Number, email, and phone.`);
     }
     if (!previousMemberIsComplete) {
       throw new Error(`Member ${member.index} cannot be added before completing Member ${member.index - 1} details.`);
@@ -351,7 +351,7 @@ const findTeamByMemberCollegeId = [
     db.query("registrations").withIndex("by_member_4_college_id", (q) => q.eq("member_4_college_id", collegeId)).first(),
 ];
 
-// A student (same email or college ID) can belong to only one team.
+// A student (same email or Register Number) can belong to only one team.
 const assertStudentsNotInOtherTeams = async (db: DatabaseReader, members: TeamMember[]) => {
   const emails = new Set<string>();
   const collegeIds = new Set<string>();
@@ -360,7 +360,7 @@ const assertStudentsNotInOtherTeams = async (db: DatabaseReader, members: TeamMe
       throw new ConvexError(`Member ${member.index} has the same email as another member of this team.`);
     }
     if (collegeIds.has(member.collegeId)) {
-      throw new ConvexError(`Member ${member.index} has the same college ID as another member of this team.`);
+      throw new ConvexError(`Member ${member.index} has the same Register Number as another member of this team.`);
     }
     emails.add(member.email);
     collegeIds.add(member.collegeId);
@@ -376,7 +376,7 @@ const assertStudentsNotInOtherTeams = async (db: DatabaseReader, members: TeamMe
     for (const find of findTeamByMemberCollegeId) {
       if (await find(db, member.collegeId)) {
         throw new ConvexError(
-          `Member ${member.index} (college ID ${member.collegeId}) is already registered in another team. A student can join only one team.`
+          `Member ${member.index} (Register Number ${member.collegeId}) is already registered in another team. A student can join only one team.`
         );
       }
     }
@@ -948,7 +948,7 @@ export const getDataIntegrityReport = query({
           issues.push({
             type: "Incomplete member details",
             teams: [reg.team_name],
-            detail: `Member ${member.index} (${member.name}) is missing an email, college ID or phone.`,
+            detail: `Member ${member.index} (${member.name}) is missing an email, Register Number or phone.`,
           });
         }
         addTo(teamsByEmail, member.email ? normalizeEmail(member.email) : "", reg.team_name);
@@ -978,7 +978,7 @@ export const getDataIntegrityReport = query({
       if (teams.size > 1) issues.push({ type: "Same payment screenshot in more than one team", teams: [...teams], detail: `${teams.size} teams uploaded an identical payment screenshot.` });
     }
     for (const [collegeId, teams] of teamsByCollegeId) {
-      if (teams.size > 1) issues.push({ type: "Student in more than one team", teams: [...teams], detail: `College ID ${collegeId} is listed in ${teams.size} teams.` });
+      if (teams.size > 1) issues.push({ type: "Student in more than one team", teams: [...teams], detail: `Register Number ${collegeId} is listed in ${teams.size} teams.` });
     }
 
     return { checked_teams: registrations.length, truncated: registrations.length === MAX_REGISTRATIONS_READ, issues };

@@ -124,7 +124,7 @@ export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
     <header className="nx-nav">
       <div className="nx-nav-inner">
         <Link href="/" className="nx-brand">
-          <Image src="/Collegelogo.png" alt="Ramco Institute of Technology logo" width={34} height={40} className="nx-brand-crest" />
+          <Image src="/nexgen-ai-logo.webp" alt="NEXGEN AI 2K27 logo" width={40} height={40} className="nx-brand-crest" />
           <span>
             <strong>NEXGEN AI 2K27</strong>
             <small>Ramco Institute of Technology</small>

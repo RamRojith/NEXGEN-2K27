@@ -86,6 +86,7 @@ const INITIAL_FORM: DeskForm = {
 
 const toggleOption = (current: string[], value: string) =>
   current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
+const NON_TECHNICAL_LIMIT_MESSAGE = 'You can select a maximum of 2 non-technical events.';
 
 const memberBlockComplete = (values: string[]) => values.every((value) => value.trim().length > 0);
 
@@ -276,6 +277,7 @@ export default function RegistrationDeskPage() {
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [form, setForm] = useState<DeskForm>(INITIAL_FORM);
+  const [nonTechnicalLimitMessage, setNonTechnicalLimitMessage] = useState('');
   const [status, setStatus] = useState<{ type: '' | 'err' | 'ok'; message: string; loading: boolean }>({
     type: '',
     message: '',
@@ -362,8 +364,8 @@ export default function RegistrationDeskPage() {
     if (!form.team_name.trim()) return setStatus({ type: 'err', message: 'Team name is required.', loading: false });
     if (!form.is_ramco_team && !form.college_name.trim()) return setStatus({ type: 'err', message: 'College name is required.', loading: false });
     if (![form.member_1_name, form.member_1_college_id, form.member_1_email, form.member_1_phone].every((value) => value.trim()))
-      return setStatus({ type: 'err', message: 'Member 1 must include name, college ID, email, and phone.', loading: false });
-    if (!preview.member2) return setStatus({ type: 'err', message: 'Team size must be between 2 and 4 members. Member 2 must include name, college ID, email, and phone.', loading: false });
+      return setStatus({ type: 'err', message: 'Member 1 must include name, Register Number, email, and phone.', loading: false });
+    if (!preview.member2) return setStatus({ type: 'err', message: 'Team size must be between 2 and 4 members. Member 2 must include name, Register Number, email, and phone.', loading: false });
     if (member3Fields.filter(Boolean).length > 0 && !preview.member3) return setStatus({ type: 'err', message: 'Member 3 details are incomplete.', loading: false });
     if (member4Fields.filter(Boolean).length > 0 && !preview.member4) return setStatus({ type: 'err', message: 'Member 4 details are incomplete.', loading: false });
     if (preview.member3 && !preview.member2) return setStatus({ type: 'err', message: 'Add Member 2 before Member 3.', loading: false });
@@ -371,8 +373,8 @@ export default function RegistrationDeskPage() {
     if (!form.is_ramco_team && !form.payment_id.trim()) return setStatus({ type: 'err', message: 'Transaction ID is required after scan-and-pay.', loading: false });
     if (form.technical_event.length !== 1)
       return setStatus({ type: 'err', message: 'Select exactly 1 Technical Event.', loading: false });
-    if (form.non_technical_event.length < 1)
-      return setStatus({ type: 'err', message: 'Select at least 1 Non-Technical Event.', loading: false });
+    if (form.non_technical_event.length > 2)
+      return setStatus({ type: 'err', message: NON_TECHNICAL_LIMIT_MESSAGE, loading: false });
 
     setStatus({ type: '', message: 'Saving on-spot registration...', loading: true });
     try {
@@ -538,7 +540,7 @@ export default function RegistrationDeskPage() {
                     </div>
                     <div className="desk-grid">
                       <DeskField label="Name" name={`member_${index}_name` as keyof DeskForm} value={form[`member_${index}_name` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="Participant Name" />
-                      <DeskField label="College ID" name={`member_${index}_college_id` as keyof DeskForm} value={form[`member_${index}_college_id` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="College ID" />
+                      <DeskField label="Register Number" name={`member_${index}_college_id` as keyof DeskForm} value={form[`member_${index}_college_id` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="Register Number" />
                       <DeskField label="Email" name={`member_${index}_email` as keyof DeskForm} value={form[`member_${index}_email` as keyof DeskForm] as string} onChange={handleInput} type="email" required={index <= 2} placeholder="student@mail.com" />
                       <DeskField label="Phone" name={`member_${index}_phone` as keyof DeskForm} value={form[`member_${index}_phone` as keyof DeskForm] as string} onChange={handleInput} required={index <= 2} placeholder="+91 XXXXX XXXXX" />
                     </div>
@@ -577,7 +579,7 @@ export default function RegistrationDeskPage() {
 
             <div className="desk-card">
               <div className="desk-kicker desk-mono">Event Selection</div>
-              <p className="desk-copy">Select only 1 Technical Event. You can select 1 or more Non-Technical Events.</p>
+              <p className="desk-copy">Select only 1 Technical Event and 0 to 2 Non-Technical Events.</p>
               <div className="desk-section" style={{ marginTop: 16 }}>
                 <h3 className="desk-section-title desk-mono">Technical Events</h3>
                 <div className="desk-chip-row">
@@ -590,9 +592,20 @@ export default function RegistrationDeskPage() {
                 <h3 className="desk-section-title desk-mono">Non-Technical Events</h3>
                 <div className="desk-chip-row">
                   {NONTECH_EVENTS.map((event) => (
-                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }))}>{getEventDisplayName(event)}</button>
+                    <button key={event} className="desk-chip desk-mono" type="button" data-active={form.non_technical_event.includes(event)} onClick={() => {
+                      if (form.non_technical_event.includes(event)) {
+                        setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }));
+                        setNonTechnicalLimitMessage('');
+                      } else if (form.non_technical_event.length >= 2) {
+                        setNonTechnicalLimitMessage(NON_TECHNICAL_LIMIT_MESSAGE);
+                      } else {
+                        setForm((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, event) }));
+                        setNonTechnicalLimitMessage('');
+                      }
+                    }}>{getEventDisplayName(event)}</button>
                   ))}
                 </div>
+                {nonTechnicalLimitMessage && <p className="desk-small" role="alert">{nonTechnicalLimitMessage}</p>}
               </div>
             </div>
 

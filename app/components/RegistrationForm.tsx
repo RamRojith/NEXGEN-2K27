@@ -169,7 +169,7 @@ const RegistrationForm: React.FC = () => {
         throw new Error('Member 1 name is required.');
       }
       if (!formData.member_1_college_id.trim()) {
-        throw new Error('Member 1 college ID is required.');
+        throw new Error('Member 1 Register Number is required.');
       }
       if (!formData.member_1_email.trim()) {
         throw new Error('Member 1 email is required.');
@@ -415,8 +415,8 @@ const RegistrationForm: React.FC = () => {
                       <input type="text" name="member_1_name" placeholder="John Doe" value={formData.member_1_name} onChange={handleChange} required />
                     </div>
                     <div>
-                      <label>College ID Number <span className="text-red-500">*</span></label>
-                      <input type="text" name="member_1_college_id" placeholder="ID123456" value={formData.member_1_college_id} onChange={handleChange} required />
+                      <label>Register Number <span className="text-red-500">*</span></label>
+                      <input type="text" name="member_1_college_id" placeholder="Register Number" value={formData.member_1_college_id} onChange={handleChange} required />
                     </div>
                     <div>
                       <label>Email Address <span className="text-red-500">*</span></label>
@@ -440,8 +440,8 @@ const RegistrationForm: React.FC = () => {
                       <input type="text" name="member_2_name" placeholder="Jane Smith" value={formData.member_2_name} onChange={handleChange} />
                     </div>
                     <div>
-                      <label>College ID Number</label>
-                      <input type="text" name="member_2_college_id" placeholder="ID654321" value={formData.member_2_college_id} onChange={handleChange} />
+                      <label>Register Number</label>
+                      <input type="text" name="member_2_college_id" placeholder="Register Number" value={formData.member_2_college_id} onChange={handleChange} />
                     </div>
                     <div>
                       <label>Email Address</label>
@@ -466,8 +466,8 @@ const RegistrationForm: React.FC = () => {
                         <input type="text" name="member_3_name" placeholder="Member 3 Name" value={formData.member_3_name} onChange={handleChange} />
                       </div>
                       <div>
-                        <label>College ID Number</label>
-                        <input type="text" name="member_3_college_id" placeholder="ID000003" value={formData.member_3_college_id} onChange={handleChange} />
+                        <label>Register Number</label>
+                        <input type="text" name="member_3_college_id" placeholder="Register Number" value={formData.member_3_college_id} onChange={handleChange} />
                       </div>
                       <div>
                         <label>Email Address</label>
@@ -491,8 +491,8 @@ const RegistrationForm: React.FC = () => {
                         <input type="text" name="member_4_name" placeholder="Member 4 Name" value={formData.member_4_name} onChange={handleChange} />
                       </div>
                       <div>
-                        <label>College ID Number</label>
-                        <input type="text" name="member_4_college_id" placeholder="ID000004" value={formData.member_4_college_id} onChange={handleChange} />
+                        <label>Register Number</label>
+                        <input type="text" name="member_4_college_id" placeholder="Register Number" value={formData.member_4_college_id} onChange={handleChange} />
                       </div>
                       <div>
                         <label>Email Address</label>

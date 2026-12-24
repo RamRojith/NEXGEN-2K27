@@ -65,7 +65,7 @@ const GUIDELINES: Array<{ title: string; icon: React.ReactNode; lines: string[] 
     title: 'Event choice',
     icon: <svg {...svgProps}><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>,
     lines: [
-      'Select only 1 technical event and at least 1 non-technical event.',
+      'Select only 1 technical event and 0 to 2 non-technical events.',
       'Selecting 2 technical events is not allowed.',
     ],
   },
@@ -109,8 +109,8 @@ const HOME_EVENTS: Record<'technical' | 'non-technical', HomeEvent[]> = {
 const LINEUP = [...HOME_EVENTS.technical, ...HOME_EVENTS['non-technical']];
 
 const REGISTRATION_STEPS = [
-  { title: 'Gather your team', text: "2 to 4 members. Keep each member's college ID, email, phone number and an ID card photo ready." },
-  { title: 'Pick your events', text: 'Choose 1 technical event and at least 1 non-technical event.' },
+  { title: 'Gather your team', text: "2 to 4 members. Keep each member's Register Number, email, phone number and a student ID card photo ready." },
+  { title: 'Pick your events', text: 'Choose 1 technical event and 0 to 2 non-technical events.' },
   { title: 'Pay the fee', text: 'Pay ₹400 per member from a single account, then enter the transaction ID and upload the payment screenshot.' },
   { title: 'Check your status', text: 'Enter your team name in Check registration status to see when your payment is verified.' },
 ];
@@ -118,11 +118,11 @@ const REGISTRATION_STEPS = [
 const FAQS = [
   { q: 'How much does registration cost?', a: '₹400 per participant when you register online, or ₹450 per participant on the spot. The fee covers every event you select.' },
   { q: 'Do Ramco Institute of Technology students pay?', a: 'No. Tick the Ramco Institute of Technology box in the registration form and the payment step is skipped.' },
-  { q: 'How many events can my team take part in?', a: 'Exactly one technical event and one or more non-technical events. Selecting two technical events is not allowed.' },
+  { q: 'How many events can my team take part in?', a: 'Exactly one technical event and 0 to 2 non-technical events.' },
   { q: 'Can we register on the event day?', a: 'Yes. On-spot registration is available at the registration desk at ₹450 per participant.' },
   { q: 'Which events have cash prizes?', a: 'Cash prizes are provided only for technical events, with ₹8,000 in prizes for each technical event.' },
   { q: 'Is food provided?', a: 'Lunch and refreshments are provided for all participants.' },
-  { q: 'What should we bring?', a: 'Your college ID card, which is mandatory, and your own laptop.' },
+  { q: 'What should we bring?', a: 'Your student ID card, which is mandatory, and your own laptop.' },
   { q: 'How do we know our registration is confirmed?', a: 'Select Check registration status and enter your team name. The payment status changes to Verified once the organizers confirm your payment.' },
 ];
 
@@ -496,7 +496,7 @@ export default function App() {
         <section className="closing" aria-labelledby="closing-heading">
           <div className="nx-container closing-inner">
             <h2 id="closing-heading" className="closing-title"><DecodeText text="See you on 29 January 2027." /></h2>
-            <p>Bring your team, your college ID card and your best ideas.</p>
+            <p>Bring your team, your student ID card and your best ideas.</p>
             <div className="cta-container">
               <button className="btn-neon" onClick={handleRegisterClick}>Register your team</button>
               <button className="btn-outline" onClick={() => { setShowStatusCheck(true); setShowRegistration(false); }}>Check registration status</button>
@@ -738,6 +738,7 @@ const toggleOption = (current: string[], value: string) =>
 
 function RegistrationModal({ onClose }: ModalProps) {
   const [formData, setFormData] = useState<RegFormData>(INITIAL_REG_FORM_DATA);
+  const [nonTechnicalLimitMessage, setNonTechnicalLimitMessage] = useState('');
 
   const [status, setStatus] = useState<{ loading: boolean; message: string; type: string }>({ loading: false, message: '', type: '' });
   const [successSummary, setSuccessSummary] = useState<RegistrationSuccessSummary | null>(null);
@@ -853,7 +854,7 @@ function RegistrationModal({ onClose }: ModalProps) {
   });
   if (memberStates[3].started && !memberStates[2].started) missingRequirements.push('Member 3 (add before Member 4)');
   if (formData.technical_event.length !== 1) missingRequirements.push('1 Technical Event');
-  if (formData.non_technical_event.length < 1) missingRequirements.push('At least 1 Non-Technical Event');
+  if (formData.non_technical_event.length > 2) missingRequirements.push('At most 2 Non-Technical Events');
   if (paymentRequired) {
     if (!formData.payment_id.trim()) missingRequirements.push('Transaction ID');
     if (!formData.payment_proof) missingRequirements.push('Payment screenshot');
@@ -887,7 +888,7 @@ function RegistrationModal({ onClose }: ModalProps) {
       return;
     }
     if (!formData.member_1_college_id.trim()) {
-      setStatus({ loading: false, message: 'ERR: Member 1 college ID is required.', type: 'error' });
+      setStatus({ loading: false, message: 'ERR: Member 1 Register Number is required.', type: 'error' });
       return;
     }
     if (!formData.member_1_email.trim()) {
@@ -958,8 +959,8 @@ function RegistrationModal({ onClose }: ModalProps) {
       setStatus({ loading: false, message: 'ERR: Select exactly 1 Technical Event.', type: 'error' });
       return;
     }
-    if (formData.non_technical_event.length < 1) {
-      setStatus({ loading: false, message: 'ERR: Select at least 1 Non-Technical Event.', type: 'error' });
+    if (formData.non_technical_event.length > 2) {
+      setStatus({ loading: false, message: 'ERR: You can select a maximum of 2 non-technical events.', type: 'error' });
       return;
     }
     if (paymentRequired) {
@@ -1101,7 +1102,7 @@ function RegistrationModal({ onClose }: ModalProps) {
             <div className="form-section">
               <div className="form-display-heading">Team</div>
               <p className="helper-copy">Teams have 2 to 4 members. Members 1 and 2 are required; members 3 and 4 are optional.</p>
-              <p className="helper-copy">Every member must upload a photo of their college ID card.</p>
+              <p className="helper-copy">Every member must upload a photo of their student ID card.</p>
               <div className="form-grid">
                 <div className="form-group">
                   <label>Team name *</label>
@@ -1142,10 +1143,10 @@ function RegistrationModal({ onClose }: ModalProps) {
               <div className="form-display-heading">Member 1 (team lead)</div>
               <div className="form-grid">
                 <div className="form-group"><label>Full name *</label><input type="text" className="form-control" name="member_1_name" placeholder="John Doe" value={formData.member_1_name} onChange={handleChange} required /></div>
-                <div className="form-group"><label>College ID *</label><input type="text" className="form-control" name="member_1_college_id" placeholder="ID_9901" value={formData.member_1_college_id} onChange={handleChange} required /></div>
+                <div className="form-group"><label>Register Number *</label><input type="text" className="form-control" name="member_1_college_id" placeholder="Register Number" value={formData.member_1_college_id} onChange={handleChange} required /></div>
                 <div className="form-group"><label>Email *</label><input type="email" className="form-control" name="member_1_email" placeholder="lead@college.edu" value={formData.member_1_email} onChange={handleChange} required /></div>
                 <div className="form-group"><label>Phone *</label><input type="tel" className="form-control" name="member_1_phone" placeholder="+91 XXXX..." value={formData.member_1_phone} onChange={handleChange} required /></div>
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>College ID card photo *</label><input type="file" className="form-control" name="member_1_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(0)} required /></div>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>Student ID card photo *</label><input type="file" className="form-control" name="member_1_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(0)} required /></div>
               </div>
             </div>
 
@@ -1154,10 +1155,10 @@ function RegistrationModal({ onClose }: ModalProps) {
               <p className="helper-copy">All fields are required.</p>
               <div className="form-grid">
                 <div className="form-group"><label>Full name *</label><input type="text" className="form-control" name="member_2_name" placeholder="Jane Doe" value={formData.member_2_name} onChange={handleChange} required /></div>
-                <div className="form-group"><label>College ID *</label><input type="text" className="form-control" name="member_2_college_id" placeholder="ID_9902" value={formData.member_2_college_id} onChange={handleChange} required /></div>
+                <div className="form-group"><label>Register Number *</label><input type="text" className="form-control" name="member_2_college_id" placeholder="Register Number" value={formData.member_2_college_id} onChange={handleChange} required /></div>
                 <div className="form-group"><label>Email *</label><input type="email" className="form-control" name="member_2_email" placeholder="member2@college.edu" value={formData.member_2_email} onChange={handleChange} required /></div>
                 <div className="form-group"><label>Phone *</label><input type="tel" className="form-control" name="member_2_phone" placeholder="+91 XXXX..." value={formData.member_2_phone} onChange={handleChange} required /></div>
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>College ID card photo *</label><input type="file" className="form-control" name="member_2_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(1)} required /></div>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>Student ID card photo *</label><input type="file" className="form-control" name="member_2_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(1)} required /></div>
               </div>
             </div>
 
@@ -1166,10 +1167,10 @@ function RegistrationModal({ onClose }: ModalProps) {
               <p className="helper-copy">Once you start member 3, all of their fields are required. Complete member 2 first.</p>
               <div className="form-grid">
                 <div className="form-group"><label>Full name</label><input type="text" className="form-control" name="member_3_name" placeholder="Full name" value={formData.member_3_name} onChange={handleChange} /></div>
-                <div className="form-group"><label>College ID</label><input type="text" className="form-control" name="member_3_college_id" placeholder="ID_9903" value={formData.member_3_college_id} onChange={handleChange} /></div>
+                <div className="form-group"><label>Register Number</label><input type="text" className="form-control" name="member_3_college_id" placeholder="Register Number" value={formData.member_3_college_id} onChange={handleChange} /></div>
                 <div className="form-group"><label>Email</label><input type="email" className="form-control" name="member_3_email" placeholder="member3@college.edu" value={formData.member_3_email} onChange={handleChange} /></div>
                 <div className="form-group"><label>Phone</label><input type="tel" className="form-control" name="member_3_phone" placeholder="+91 XXXX..." value={formData.member_3_phone} onChange={handleChange} /></div>
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>College ID card photo (required if member is added)</label><input type="file" className="form-control" name="member_3_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(2)} required={memberStates[2].started} /></div>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>Student ID card photo (required if member is added)</label><input type="file" className="form-control" name="member_3_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(2)} required={memberStates[2].started} /></div>
               </div>
             </div>
 
@@ -1178,16 +1179,16 @@ function RegistrationModal({ onClose }: ModalProps) {
               <p className="helper-copy">Complete member 3 before adding member 4.</p>
               <div className="form-grid">
                 <div className="form-group"><label>Full name</label><input type="text" className="form-control" name="member_4_name" placeholder="Full name" value={formData.member_4_name} onChange={handleChange} /></div>
-                <div className="form-group"><label>College ID</label><input type="text" className="form-control" name="member_4_college_id" placeholder="ID_9904" value={formData.member_4_college_id} onChange={handleChange} /></div>
+                <div className="form-group"><label>Register Number</label><input type="text" className="form-control" name="member_4_college_id" placeholder="Register Number" value={formData.member_4_college_id} onChange={handleChange} /></div>
                 <div className="form-group"><label>Email</label><input type="email" className="form-control" name="member_4_email" placeholder="member4@college.edu" value={formData.member_4_email} onChange={handleChange} /></div>
                 <div className="form-group"><label>Phone</label><input type="tel" className="form-control" name="member_4_phone" placeholder="+91 XXXX..." value={formData.member_4_phone} onChange={handleChange} /></div>
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>College ID card photo (required if member is added)</label><input type="file" className="form-control" name="member_4_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(3)} required={memberStates[3].started} /></div>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}><label>Student ID card photo (required if member is added)</label><input type="file" className="form-control" name="member_4_id_card" accept="image/jpeg,image/png,image/webp" onChange={handleIdCardFile(3)} required={memberStates[3].started} /></div>
               </div>
             </div>
 
             <div className="form-section">
               <div className="form-display-heading">Events</div>
-              <p className="helper-copy">Select exactly 1 technical event and 1 or more non-technical events.</p>
+              <p className="helper-copy">Select exactly 1 technical event and 0 to 2 non-technical events.</p>
               <p className="helper-copy">The fee is Rs. 400 per member and covers all selected events. Cash prizes are provided only for technical events.</p>
 
               {/* Technical Events — choose exactly 1 */}
@@ -1216,7 +1217,7 @@ function RegistrationModal({ onClose }: ModalProps) {
               </div>
 
               {/* Non-Technical Events — choose 1 or more */}
-              <label className="selection-group-label non-tech">Non-technical events (choose 1 or more)</label>
+              <label className="selection-group-label non-tech">Non-technical events (choose up to 2)</label>
               <div className="selection-grid">
                 {NON_TECHNICAL_EVENT_OPTIONS.map((ev) => {
                   const checked = formData.non_technical_event.includes(ev);
@@ -1226,9 +1227,19 @@ function RegistrationModal({ onClose }: ModalProps) {
                         type="checkbox"
                         name="non_technical_event"
                         checked={checked}
-                        onChange={() =>
-                          setFormData((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, ev) }))
-                        }
+                        onChange={() => {
+                          if (checked) {
+                            setFormData((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, ev) }));
+                            setNonTechnicalLimitMessage('');
+                            return;
+                          }
+                          if (formData.non_technical_event.length >= 2) {
+                            setNonTechnicalLimitMessage('You can select a maximum of 2 non-technical events.');
+                            return;
+                          }
+                          setFormData((prev) => ({ ...prev, non_technical_event: toggleOption(prev.non_technical_event, ev) }));
+                          setNonTechnicalLimitMessage('');
+                        }}
                         className="selection-checkbox non-tech"
                       />
                       <span className="selection-option-text">{getEventDisplayName(ev)}</span>
@@ -1236,6 +1247,7 @@ function RegistrationModal({ onClose }: ModalProps) {
                   );
                 })}
               </div>
+              {nonTechnicalLimitMessage && <p className="helper-copy" role="alert">{nonTechnicalLimitMessage}</p>}
             </div>
 
             {formData.is_ramco_team ? null : (

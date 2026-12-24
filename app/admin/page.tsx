@@ -1360,7 +1360,7 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel =
   );
 }
 
-// A team member's uploaded college ID card.
+// A team member's uploaded student ID card.
 function MemberIdCard({ storageId, teamName, member }: { storageId?: Id<'_storage'>; teamName: string; member: number }) {
   return (
     <span style={{ display: 'inline-block', marginTop: 8 }} onClick={(event) => event.stopPropagation()}>
@@ -1503,19 +1503,19 @@ function EditModal({ reg, onClose }: { reg: Reg; onClose: () => void }) {
             {field('team_name', 'Team Name')}
             {field('college_name', 'College')}
             {field('member_1_name', 'Member 1 Name')}
-            {field('member_1_college_id', 'Member 1 College ID')}
+            {field('member_1_college_id', 'Member 1 Register Number')}
             {field('member_1_email', 'Member 1 Email')}
             {field('member_1_phone', 'Member 1 Phone')}
             {field('member_2_name', 'Member 2 Name')}
-            {field('member_2_college_id', 'Member 2 College ID')}
+            {field('member_2_college_id', 'Member 2 Register Number')}
             {field('member_2_email', 'Member 2 Email')}
             {field('member_2_phone', 'Member 2 Phone')}
             {field('member_3_name', 'Member 3 Name')}
-            {field('member_3_college_id', 'Member 3 College ID')}
+            {field('member_3_college_id', 'Member 3 Register Number')}
             {field('member_3_email', 'Member 3 Email')}
             {field('member_3_phone', 'Member 3 Phone')}
             {field('member_4_name', 'Member 4 Name')}
-            {field('member_4_college_id', 'Member 4 College ID')}
+            {field('member_4_college_id', 'Member 4 Register Number')}
             {field('member_4_email', 'Member 4 Email')}
             {field('member_4_phone', 'Member 4 Phone')}
             {paymentRequired ? field('transaction_hash_id', 'Transaction ID') : (
@@ -2054,7 +2054,7 @@ function EventWiseRegistrations({ token }: { token: string }) {
                             <div key={member.index}>
                               <strong className="admin-mono">{member.index === 1 ? 'TEAM LEAD' : `MEMBER ${member.index}`}</strong>
                               <div style={{ fontWeight: 700 }}>{member.name}</div>
-                              <div style={{ color: 'var(--text-dim)', marginTop: 4 }}>{member.college_id || 'No college ID'}</div>
+                              <div style={{ color: 'var(--text-dim)', marginTop: 4 }}>{member.college_id || 'No Register Number'}</div>
                               <div style={{ color: 'var(--text-dim)', marginTop: 2 }}>{member.phone || 'No phone'}</div>
                             </div>
                           ))}

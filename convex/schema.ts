@@ -45,7 +45,7 @@ export default defineSchema({
     .index("by_team_name", ["team_name"])
     .index("by_team_name_normalized", ["team_name_normalized"])
     .index("by_college", ["college_name"])
-    // Lookups that keep one student in one team (emails stored lowercase, college IDs uppercase).
+    // Lookups that keep one student in one team (emails stored lowercase, Register Numbers uppercase).
     .index("by_member_1_email", ["member_1_email"])
     .index("by_member_2_email", ["member_2_email"])
     .index("by_member_3_email", ["member_3_email"])
