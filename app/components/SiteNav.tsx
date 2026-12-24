@@ -20,6 +20,7 @@ const LINKS = [
   { href: '/#guidelines', label: 'Guidelines' },
   { href: '/#how-to-register', label: 'How to register' },
   { href: '/#events', label: 'Events' },
+  { href: '/#prizes', label: 'Cash Prize' },
   { href: '/#faq', label: 'FAQ' },
   { href: '/#contact', label: 'Contact' },
 ];
@@ -123,7 +124,6 @@ export default function SiteNav({ onRegister }: { onRegister?: () => void }) {
     <header className="nx-nav">
       <div className="nx-nav-inner">
         <Link href="/" className="nx-brand">
-          <Image src="/nexgen-ai-logo.webp" alt="" width={44} height={44} className="nx-brand-logo" priority unoptimized />
           <Image src="/Collegelogo.png" alt="Ramco Institute of Technology logo" width={34} height={40} className="nx-brand-crest" />
           <span>
             <strong>NEXGEN AI 2K27</strong>

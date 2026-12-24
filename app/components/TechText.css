@@ -11,3 +11,20 @@
   width: 100%;
   height: 100%;
 }
+
+.tech-text[data-tech-text-fallback='true']::after {
+  content: attr(aria-label);
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: currentColor;
+  font: 800 clamp(2rem, 15vw, 12rem)/0.9 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.nx .hero-year[data-tech-text-fallback='true']::after {
+  color: #4f35d6;
+  font-family: var(--display);
+  font-size: clamp(5rem, 11.5vw, 10.5rem);
+  letter-spacing: -0.02em;
+}

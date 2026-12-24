@@ -135,6 +135,56 @@ export default function App() {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [activeCategory, setActiveCategory] = useState<'technical' | 'non-technical'>('technical');
 
+  useEffect(() => {
+    const lockup = document.querySelector<HTMLElement>('.hero-title-lockup');
+    const year = document.querySelector<HTMLElement>('.hero-year');
+    const context = document.createElement('canvas').getContext('2d');
+    if (!lockup || !year || !context) return;
+
+    let frame = 0;
+    let disposed = false;
+    const trackingSupported = 'letterSpacing' in context;
+    const measure = (text: string, size: number, family: string) => {
+      context.font = `800 ${size}px ${family}`;
+      const tracking = -0.02 * size;
+      if (trackingSupported) context.letterSpacing = `${tracking}px`;
+      const metrics = context.measureText(text);
+      const width = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+      const trackedWidth = trackingSupported ? width : width + tracking * Math.max(0, text.length - 1);
+      return { width: trackedWidth, height: metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent };
+    };
+
+    const fit = () => {
+      frame = 0;
+      if (disposed || !year.clientWidth || !year.clientHeight) return;
+      const family = getComputedStyle(lockup).fontFamily;
+      const yearAtBaseSize = measure('2K27', 320, family);
+      const scale = Math.min(1, (year.clientWidth * 0.9) / yearAtBaseSize.width, (year.clientHeight * 0.66) / yearAtBaseSize.height);
+      const yearTextWidth = measure('2K27', 320 * scale, family).width;
+      const nameAtBaseSize = measure('NEXGEN AI', 100, family).width;
+      const titleSize = (yearTextWidth / nameAtBaseSize) * 100;
+      const logoLeft = (lockup.clientWidth - year.clientWidth) / 2 + (year.clientWidth - yearTextWidth) / 2 - titleSize * 1.12;
+      lockup.style.fontSize = `${titleSize}px`;
+      lockup.style.setProperty('--hero-name-width', `${yearTextWidth}px`);
+      lockup.style.setProperty('--hero-logo-left', `${logoLeft}px`);
+    };
+    const scheduleFit = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    const observer = new ResizeObserver(scheduleFit);
+    observer.observe(year);
+    window.addEventListener('resize', scheduleFit, { passive: true });
+    void document.fonts.ready.then(scheduleFit);
+    scheduleFit();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', scheduleFit);
+    };
+  }, []);
+
   const handleRegisterClick = () => {
     setShowStatusCheck(false);
     if (Date.now() > ONLINE_REGISTRATION_DEADLINE) {
@@ -185,25 +235,28 @@ export default function App() {
           <TextCursor text="Nexgen AI" className="hero-cursor" color="#8B6CFF" fontFamily="var(--display)" fontSize={13} fontWeight={700} spacing={100} maxPoints={6} />
           <section className="nx-container home-hero">
             <div className="hero-copy">
-              <span className="nx-chip hero-kicker">A National Level Technical Symposium</span>
+              <span className="nx-chip hero-kicker">A National Level Symposium</span>
               <h1 className="hero-title">
                 <span className="hero-word">
                   <span className="sr-only">NEXGEN AI</span>
                   {/* Letters blur in one by one (site.css); each word stays unbroken. */}
-                  <span aria-hidden="true">
-                    {['NEXGEN', 'AI'].map((word, w) => (
-                      <React.Fragment key={word}>
-                        {w > 0 && ' '}
-                        <span className="hero-word-part">
-                          {word.split('').map((ch, c) => (
-                            <span key={c} className="hero-char" style={{ '--i': w * 7 + c } as React.CSSProperties}>{ch}</span>
-                          ))}
-                        </span>
-                      </React.Fragment>
-                    ))}
+                <span className="hero-title-lockup" aria-hidden="true">
+                    <Image src="/nexgen-ai-logo.webp" alt="" width={88} height={88} className="hero-title-logo" priority unoptimized />
+                    <span className="hero-title-words">
+                      {['NEXGEN', 'AI'].map((word, w) => (
+                        <React.Fragment key={word}>
+                          {w > 0 && ' '}
+                          <span className="hero-word-part">
+                            {word.split('').map((ch, c) => (
+                              <span key={c} className="hero-char" style={{ '--i': w * 7 + c } as React.CSSProperties}>{ch}</span>
+                            ))}
+                          </span>
+                        </React.Fragment>
+                      ))}
+                    </span>
                   </span>
                 </span>
-                <TechText text="2K27" className="hero-year" color="#4F35D6" accentColor="#8B6CFF" fontWeight={800} fontSize={320} letterSpacing={-0.02} align="left" intro={yearIntro} />
+                <TechText text="2K27" className="hero-year" color="#4F35D6" accentColor="#8B6CFF" fontWeight={800} fontSize={320} letterSpacing={-0.02} align="center" intro={yearIntro} />
               </h1>
               <p className="hero-theme">The Intelligent Era</p>
               <p className="hero-host">
@@ -272,75 +325,26 @@ export default function App() {
           </div>
         </div>
 
-        {/* Lineup */}
-        <section className="lineup" aria-labelledby="lineup-heading">
-          <div className="nx-container lineup-head">
-            <h2 id="lineup-heading" className="nx-heading"><DecodeText text="The lineup" /></h2>
-            <p>Seven events in one day. Pick yours.</p>
-          </div>
-          <div className="lineup-track-wrap">
-            <div className="lineup-track">
-              {[...LINEUP, ...LINEUP].map((ev, index) => (
-                <Link
-                  key={`${ev.slug}-${index}`}
-                  href={`/protocol/${ev.slug}`}
-                  className="lineup-item"
-                  aria-hidden={index >= LINEUP.length}
-                  tabIndex={index >= LINEUP.length ? -1 : undefined}
-                >
-                  <span className="lineup-poster">
-                    <Image src={ev.poster} alt={`${ev.name} poster`} fill sizes="360px" />
-                  </span>
-                  <span className="lineup-name">{ev.name}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <EventTape />
 
-        {/* Guidelines */}
-        <section className="nx-section" id="guidelines">
-          <div className="nx-container guide-layout">
-            <div className="guide-intro">
-              <h2 className="nx-heading"><DecodeText text="Before you register" /></h2>
-              <p className="nx-lead">
-                NEXGEN AI 2K27 brings together the brightest minds in AI and Data Science for a day of
-                competition and ideas, organized by RIT. Here is what every team needs to know.
-              </p>
+        <section className="prize-block" id="prizes" aria-labelledby="prize-heading">
+          <NeuralNet className="prize-neural" />
+          <div className="nx-container prize-inner">
+            <div>
+              <p className="prize-kicker">Cash prizes</p>
+              <h2 id="prize-heading" className="prize-amount">₹24,000</h2>
+              <p className="prize-copy">₹8,000 in cash prizes for each of the 3 technical events. Cash prizes are provided only for technical events.</p>
             </div>
-
-            <ul className="guide-list">
-              {GUIDELINES.map((item) => (
-                <li key={item.title} className="guide-item">
-                  <span className="guide-icon" aria-hidden="true">{item.icon}</span>
-                  <h3>{item.title}</h3>
-                  <div>
-                    {item.lines.map((line) => <p key={line}>{line}</p>)}
-                  </div>
+            <ul className="prize-events">
+              {HOME_EVENTS.technical.map((ev) => (
+                <li key={ev.slug}>
+                  <Link href={`/protocol/${ev.slug}`}>
+                    <span className="prize-thumb"><Image src={ev.poster} alt="" fill sizes="120px" /></span>
+                    <span><strong>{ev.name}</strong><small>₹8,000 in prizes</small></span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* How to register */}
-        <section className="nx-section nx-section-band" id="how-to-register">
-          <div className="nx-container">
-            <h2 className="nx-heading"><DecodeText text="How to register" /></h2>
-            <p className="nx-lead">Registration takes a few minutes. One member fills the form for the whole team.</p>
-            <ol className="steps">
-              {REGISTRATION_STEPS.map((step, index) => (
-                <li key={step.title} className="step">
-                  <span className="step-num" aria-hidden="true">{index + 1}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="steps-cta">
-              <button className="btn-neon" onClick={handleRegisterClick}>Register your team</button>
-              <p>Ramco Institute of Technology teams skip the payment step.</p>
-            </div>
           </div>
         </section>
 
@@ -395,27 +399,75 @@ export default function App() {
           </div>
         </section>
 
-        {/* Prizes */}
-        <EventTape />
-
-        <section className="prize-block" aria-labelledby="prize-heading">
-          <NeuralNet className="prize-neural" />
-          <div className="nx-container prize-inner">
-            <div>
-              <p className="prize-kicker">Cash prizes</p>
-              <h2 id="prize-heading" className="prize-amount">₹24,000</h2>
-              <p className="prize-copy">₹8,000 in cash prizes for each of the 3 technical events. Cash prizes are provided only for technical events.</p>
+        {/* Guidelines */}
+        <section className="nx-section" id="guidelines">
+          <div className="nx-container guide-layout">
+            <div className="guide-intro">
+              <h2 className="nx-heading"><DecodeText text="Before you register" /></h2>
+              <p className="nx-lead">
+                NEXGEN AI 2K27 brings together the brightest minds in AI and Data Science for a day of
+                competition and ideas, organized by RIT. Here is what every team needs to know.
+              </p>
             </div>
-            <ul className="prize-events">
-              {HOME_EVENTS.technical.map((ev) => (
-                <li key={ev.slug}>
-                  <Link href={`/protocol/${ev.slug}`}>
-                    <span className="prize-thumb"><Image src={ev.poster} alt="" fill sizes="120px" /></span>
-                    <span><strong>{ev.name}</strong><small>₹8,000 in prizes</small></span>
-                  </Link>
+
+            <ul className="guide-list">
+              {GUIDELINES.map((item) => (
+                <li key={item.title} className="guide-item">
+                  <span className="guide-icon" aria-hidden="true">{item.icon}</span>
+                  <h3>{item.title}</h3>
+                  <div>
+                    {item.lines.map((line) => <p key={line}>{line}</p>)}
+                  </div>
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* How to register */}
+        <section className="nx-section nx-section-band" id="how-to-register">
+          <div className="nx-container">
+            <h2 className="nx-heading"><DecodeText text="How to register" /></h2>
+            <p className="nx-lead">Registration takes a few minutes. One member fills the form for the whole team.</p>
+            <ol className="steps">
+              {REGISTRATION_STEPS.map((step, index) => (
+                <li key={step.title} className="step">
+                  <span className="step-num" aria-hidden="true">{index + 1}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="steps-cta">
+              <button className="btn-neon" onClick={handleRegisterClick}>Register your team</button>
+              <p>Ramco Institute of Technology teams skip the payment step.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Lineup */}
+        <section className="lineup" aria-labelledby="lineup-heading">
+          <div className="nx-container lineup-head">
+            <h2 id="lineup-heading" className="nx-heading"><DecodeText text="The lineup" /></h2>
+            <p>Seven events in one day. Pick yours.</p>
+          </div>
+          <div className="lineup-track-wrap">
+            <div className="lineup-track">
+              {[...LINEUP, ...LINEUP].map((ev, index) => (
+                <Link
+                  key={`${ev.slug}-${index}`}
+                  href={`/protocol/${ev.slug}`}
+                  className="lineup-item"
+                  aria-hidden={index >= LINEUP.length}
+                  tabIndex={index >= LINEUP.length ? -1 : undefined}
+                >
+                  <span className="lineup-poster">
+                    <Image src={ev.poster} alt={`${ev.name} poster`} fill sizes="360px" />
+                  </span>
+                  <span className="lineup-name">{ev.name}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

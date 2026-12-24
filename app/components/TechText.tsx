@@ -172,7 +172,11 @@ const TechText = ({
     const ctx = canvas?.getContext('2d');
     const scratch = document.createElement('canvas');
     const scratchCtx = scratch.getContext('2d');
-    if (!container || !canvas || !ctx || !scratchCtx) return undefined;
+    if (!container || !canvas) return undefined;
+    if (!ctx || !scratchCtx) {
+      container.dataset.techTextFallback = 'true';
+      return () => delete container.dataset.techTextFallback;
+    }
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     let width = 1;

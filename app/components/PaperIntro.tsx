@@ -182,8 +182,33 @@ export default function PaperIntro({ onYear }: { onYear: (intro: YearIntro) => v
       prog = link(VERT, FRAG);
       bgProg = link(BG_VERT, BG_FRAG);
     } catch {
-      delete html.dataset.intro; // no WebGL: show the page with its normal entrance
-      return;
+      // WebGL2 or shader compilation can fail on older or constrained devices. Keep the paper
+      // intro through a lightweight CSS fallback, then reveal the fully live page.
+      html.dataset.intro = 'fallback';
+      onYear('assemble');
+      let active = true;
+      let fallbackTimer = 0;
+      const finishFallback = () => {
+        if (!active) return;
+        active = false;
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener('keydown', onFallbackKey);
+        html.dataset.intro = 'done';
+        skipRef.current = () => {};
+      };
+      const onFallbackKey = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') finishFallback();
+      };
+      skipRef.current = finishFallback;
+      window.addEventListener('keydown', onFallbackKey);
+      fallbackTimer = window.setTimeout(finishFallback, 2800);
+      return () => {
+        active = false;
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener('keydown', onFallbackKey);
+        if (html.dataset.intro === 'fallback') delete html.dataset.intro;
+        skipRef.current = () => {};
+      };
     }
     onYear('none'); // the captured hero must show 2K27 complete, as the live hero will after the handoff
 
@@ -394,6 +419,7 @@ export default function PaperIntro({ onYear }: { onYear: (intro: YearIntro) => v
   return (
     <div className="paper-intro">
       <canvas ref={canvasRef} className="paper-intro-canvas" aria-hidden="true" />
+      <div className="paper-intro-fallback-sheet" aria-hidden="true" />
       <button type="button" className="paper-intro-skip" onClick={() => skipRef.current()}>
         Skip intro
       </button>

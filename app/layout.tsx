@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./site.css";
-import { Geist, Outfit, Space_Grotesk, Unbounded, Instrument_Sans, Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
-import { getToken } from "@/lib/auth-server";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-body-family" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading-family" });
-const unbounded = Unbounded({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display-family" });
-const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-text-family" });
+const geist = localFont({ src: "../public/fonts/geist-latin.woff2", weight: "100 900", variable: "--font-geist-family", display: "swap" });
+const outfit = localFont({ src: "../public/fonts/outfit-latin.woff2", weight: "100 900", variable: "--font-body-family", display: "swap" });
+const spaceGrotesk = localFont({ src: "../public/fonts/space-grotesk-latin.woff2", weight: "300 700", variable: "--font-heading-family", display: "swap" });
+const unbounded = localFont({ src: "../public/fonts/unbounded-latin.woff2", weight: "500 800", variable: "--font-display-family", display: "swap" });
+const instrumentSans = localFont({ src: "../public/fonts/instrument-sans-latin.woff2", weight: "400 700", variable: "--font-text-family", display: "swap" });
 // Accent face, used only for taglines (see --accent in site.css).
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-accent-family" });
+const bricolage = localFont({ src: "../public/fonts/bricolage-grotesque-latin.woff2", weight: "600 700", variable: "--font-accent-family", display: "swap" });
 
 export const metadata: Metadata = {
   title: "NEXGEN AI 2K27 — National Level Technical Symposium",
-  description: "NEXGEN AI 2K27: The Intelligent Era. A national level technical symposium by the Department of Artificial Intelligence and Data Science, Ramco Institute of Technology.",
+  description: "NEXGEN AI 2K27: The Intelligent Era. A national level symposium by the Department of Artificial Intelligence and Data Science, Ramco Institute of Technology.",
   icons: {
     icon: "/page_logo.png",
     shortcut: "/page_logo.png",
@@ -24,26 +23,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const token = await getToken();
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, outfit.variable, spaceGrotesk.variable, unbounded.variable, instrumentSans.variable, bricolage.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn(geist.variable, outfit.variable, spaceGrotesk.variable, unbounded.variable, instrumentSans.variable, bricolage.variable)}>
       <head>
-        {/* Decides before first paint whether the home page opening sequence plays: every load of the home
-            page, except with reduced motion or a deep link (#section, ?register=1). It starts at the top of
-            the page; if the app never starts it, the page is shown after 8s. */}
+        {/* Play the intro on the first home visit and hard refreshes, but not when browser history returns. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement;if(location.pathname==='/'&&!location.hash&&!location.search&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='play';history.scrollRestoration='manual';scrollTo(0,0);setTimeout(function(){if(!window.__nxIntro&&d.dataset.intro==='play')d.dataset.intro='done'},8000)}}catch(e){}`,
+            __html: `try{var d=document.documentElement,n=performance.getEntriesByType('navigation')[0],seen=false;try{seen=sessionStorage.getItem('nx-paper-intro-seen')==='1'}catch(e){}var firstLoad=!n||n.type==='navigate';if(location.pathname==='/'&&!location.hash&&!location.search&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&((n&&n.type==='reload')||(!seen&&firstLoad))){d.dataset.intro='play';window.__nxPaperIntroSeen=true;try{sessionStorage.setItem('nx-paper-intro-seen','1')}catch(e){}history.scrollRestoration='manual';scrollTo(0,0);setTimeout(function(){if(!window.__nxIntro&&d.dataset.intro==='play')d.dataset.intro='done'},8000)}}catch(e){}`,
           }}
         />
       </head>
       <body>
-        <ConvexClientProvider initialToken={token}>
+        <ConvexClientProvider>
           {children}
         </ConvexClientProvider>
       </body>
