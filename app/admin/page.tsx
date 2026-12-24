@@ -1279,9 +1279,44 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel =
   const token = useContext(AdminTokenContext);
   const url = useQuery(api.registrations.getPaymentProofUrl, storageId ? { storageId, token } : 'skip');
   const [open, setOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const [viewError, setViewError] = useState(false);
+
+  const downloadFile = async () => {
+    if (!url || downloading) return;
+    setDownloading(true);
+    setDownloadError('');
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`File request failed (${response.status}).`);
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('The stored file is empty.');
+      const mimeType = blob.type || response.headers.get('content-type') || '';
+      const extension = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
+      const fileName = `${teamName}-${kicker}`
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') + `.${extension}`;
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = fileName;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Could not download this file. Open the original file to view it.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (!storageId) return <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>{emptyLabel}</span>;
-  if (!url) return <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>Loading...</span>;
+  if (url === undefined) return <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>Loading file…</span>;
+  if (url === null) return <span style={{ color: 'var(--danger-accent)', fontSize: 12 }}>File unavailable. Check the admin session or ask the team to upload it again.</span>;
 
   return (
     <>
@@ -1301,14 +1336,22 @@ function ProofViewer({ storageId, teamName, emptyLabel = 'WAIVED', buttonLabel =
                   <a href={url} target="_blank" rel="noreferrer" className="admin-terminal-btn admin-mono" style={{ textDecoration: 'none' }}>
                     OPEN ORIGINAL
                   </a>
+                  <button type="button" onClick={() => void downloadFile()} disabled={downloading} className="admin-terminal-btn admin-mono" style={{ opacity: downloading ? 0.65 : 1 }}>
+                    {downloading ? 'DOWNLOADING…' : 'DOWNLOAD FILE'}
+                  </button>
                   <button onClick={() => setOpen(false)} className="admin-terminal-btn admin-mono">
                     CLOSE
                   </button>
                 </div>
               </div>
               {details}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`${kicker} for ${teamName}`} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(21,23,61,0.08)' }} />
+              {downloadError && <p role="status" style={{ color: 'var(--danger-accent)', fontSize: 13, margin: '0 0 12px' }}>{downloadError}</p>}
+              {viewError ? (
+                <p role="alert" style={{ color: 'var(--danger-accent)', padding: 24, textAlign: 'center' }}>The image could not be displayed. Use OPEN ORIGINAL to view it in a new tab, or try DOWNLOAD FILE.</p>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={url} alt={`${kicker} for ${teamName}`} onError={() => setViewError(true)} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 18, border: '1px solid rgba(21,23,61,0.08)' }} />
+              )}
             </div>
           </div>
         </div>
@@ -2077,7 +2120,12 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
   const [collegeFilter, setCollegeFilter] = useState<'all' | 'internal' | 'external'>('all');
   const [editReg, setEditReg] = useState<Reg | null>(null);
   const [verifyingId, setVerifyingId] = useState<Id<'registrations'> | null>(null);
-  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+  const [toast, setToast] = useState<{ msg: string; ok: boolean; download?: { href: string; filename: string } } | null>(null);
+  const toastDownloadHref = toast?.download?.href;
+
+  useEffect(() => () => {
+    if (toastDownloadHref) window.URL.revokeObjectURL(toastDownloadHref);
+  }, [toastDownloadHref]);
 
   // The server returns null when the login session is missing or expired.
   useEffect(() => {
@@ -2157,21 +2205,12 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
       const pdfContent = await buildAcceptedRegistrationsPdfContent(acceptedRegistrations);
       const pdfBlob = new Blob([pdfContent], { type: 'application/pdf' });
       const objectUrl = window.URL.createObjectURL(pdfBlob);
-      const downloadLink = document.createElement('a');
       const exportDate = new Date().toISOString().slice(0, 10);
-
-      downloadLink.href = objectUrl;
-      downloadLink.download = `nexgen-attendance-sheet-${exportDate}.pdf`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      window.setTimeout(() => {
-        window.URL.revokeObjectURL(objectUrl);
-      }, 1000);
-
-      setToast({ msg: 'Attendance sheet PDF downloaded.', ok: true });
-      setTimeout(() => setToast(null), 4000);
+      setToast({
+        msg: 'Attendance PDF is ready. Use Download PDF to save it or Open PDF to view it.',
+        ok: true,
+        download: { href: objectUrl, filename: `nexgen-attendance-sheet-${exportDate}.pdf` },
+      });
     } catch (err) {
       setToast({ msg: err instanceof Error ? err.message : 'PDF export failed.', ok: false });
       setTimeout(() => setToast(null), 4000);
@@ -2190,21 +2229,12 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
       const pdfContent = await buildStatsPdfContent(items);
       const pdfBlob = new Blob([pdfContent], { type: 'application/pdf' });
       const objectUrl = window.URL.createObjectURL(pdfBlob);
-      const downloadLink = document.createElement('a');
       const exportDate = new Date().toISOString().slice(0, 10);
-
-      downloadLink.href = objectUrl;
-      downloadLink.download = `nexgen-statistics-report-${exportDate}.pdf`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      window.setTimeout(() => {
-        window.URL.revokeObjectURL(objectUrl);
-      }, 1000);
-
-      setToast({ msg: 'Statistics report PDF downloaded.', ok: true });
-      setTimeout(() => setToast(null), 4000);
+      setToast({
+        msg: 'Statistics PDF is ready. Use Download PDF to save it or Open PDF to view it.',
+        ok: true,
+        download: { href: objectUrl, filename: `nexgen-statistics-report-${exportDate}.pdf` },
+      });
     } catch (err) {
       setToast({ msg: err instanceof Error ? err.message : 'Statistics PDF export failed.', ok: false });
       setTimeout(() => setToast(null), 4000);
@@ -2218,7 +2248,7 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
 
       {toast && (
         <div style={{
-          position: 'fixed', bottom: 28, right: 28, zIndex: 9999,
+          position: 'fixed', bottom: toast.download ? 88 : 28, right: 28, zIndex: 9999,
           background: toast.ok ? '#E3F5EE' : '#FBE9EA',
           border: `1px solid ${toast.ok ? 'rgba(18,128,92,0.35)' : 'rgba(200,50,60,0.35)'}`,
           color: toast.ok ? '#12805C' : '#C8323C',
@@ -2227,6 +2257,20 @@ function AdminPage({ adminEmail, token, onLogout }: { adminEmail: string; token:
           maxWidth: 380,
         }}>
           {toast.ok ? '✅' : '❌'} {toast.msg}
+        </div>
+      )}
+
+      {toast?.download && (
+        <div role="status" aria-live="polite" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 10000, display: 'flex', gap: 8, flexWrap: 'wrap', maxWidth: 'calc(100vw - 32px)', padding: 12, borderRadius: 14, background: '#E3F5EE', border: '1px solid rgba(18,128,92,0.35)', boxShadow: '0 12px 32px -12px rgba(21,23,61,.25)' }}>
+          <a href={toast.download.href} download={toast.download.filename} className="admin-terminal-btn admin-mono" style={{ textDecoration: 'none' }}>
+            DOWNLOAD PDF
+          </a>
+          <a href={toast.download.href} target="_blank" rel="noopener noreferrer" className="admin-terminal-btn admin-mono" style={{ textDecoration: 'none' }}>
+            OPEN PDF
+          </a>
+          <button type="button" onClick={() => setToast(null)} className="admin-terminal-btn admin-mono">
+            CLOSE
+          </button>
         </div>
       )}
 
