@@ -235,7 +235,7 @@ export default function App() {
           <TextCursor text="Nexgen AI" className="hero-cursor" color="#8B6CFF" fontFamily="var(--display)" fontSize={13} fontWeight={700} spacing={100} maxPoints={6} />
           <section className="nx-container home-hero">
             <div className="hero-copy">
-              <span className="nx-chip hero-kicker">A National Level Symposium</span>
+              <span className="nx-chip hero-kicker">A National Level Technical Symposium</span>
               <h1 className="hero-title">
                 <span className="hero-word">
                   <span className="sr-only">NEXGEN AI</span>
@@ -1216,7 +1216,7 @@ function RegistrationModal({ onClose }: ModalProps) {
                 })}
               </div>
 
-              {/* Non-Technical Events — choose 1 or more */}
+              {/* Non-Technical Events — choose up to 2 */}
               <label className="selection-group-label non-tech">Non-technical events (choose up to 2)</label>
               <div className="selection-grid">
                 {NON_TECHNICAL_EVENT_OPTIONS.map((ev) => {
