@@ -119,7 +119,7 @@ function DeskStyles() {
       .desk-form-card, .desk-sidebar-stack { min-height: 0; }
       .desk-scroll { height: 100%; overflow: auto; }
       .desk-kicker { color: #4F35D6; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
-      .desk-title { font-family: var(--font-display-family), var(--font-text-family), sans-serif; font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; margin: 10px 0; color: #15173D; }
+      .desk-title { font-family: var(--font-display-family), var(--font-text-family), sans-serif; font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 800; line-height: 1.04; letter-spacing: -.03em; margin: 10px 0; color: #15173D; text-wrap: balance; }
       .desk-copy { color: #5A5F84; line-height: 1.7; }
       .desk-section { margin-top: 14px; padding: 16px; border: 1px solid #E1E4F0; border-radius: 16px; background: #F4F5FB; }
       .desk-section-title { margin: 0 0 10px; color: #4F35D6; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -209,7 +209,7 @@ function DeskStyles() {
       .desk-status { margin-top: 14px; padding: 13px 15px; border-radius: 12px; border: 1px solid #E1E4F0; }
       .desk-status.err { color: #C8323C; border-color: rgba(200,50,60,.25); background: #FBE9EA; }
       .desk-status.ok { color: #12805C; border-color: rgba(18,128,92,.25); background: #E3F5EE; }
-      .desk-metric { font-family: var(--font-display-family), var(--font-text-family), sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-top: 10px; color: #15173D; }
+      .desk-metric { font-family: var(--font-heading-family), var(--font-text-family), sans-serif; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-top: 10px; color: #15173D; }
       .desk-small { margin-top: 8px; color: #5A5F84; font-size: 12px; line-height: 1.65; }
       .desk-sidebar-stack { display: grid; gap: 14px; grid-auto-rows: min-content; }
       .desk-sidebar-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

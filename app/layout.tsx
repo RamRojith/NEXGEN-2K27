@@ -5,13 +5,9 @@ import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 
-const geist = localFont({ src: "../public/fonts/geist-latin.woff2", weight: "100 900", variable: "--font-geist-family", display: "swap" });
-const outfit = localFont({ src: "../public/fonts/outfit-latin.woff2", weight: "100 900", variable: "--font-body-family", display: "swap" });
+const bricolage = localFont({ src: "../public/fonts/bricolage-grotesque-latin.woff2", weight: "200 800", variable: "--font-display-family", display: "swap" });
 const spaceGrotesk = localFont({ src: "../public/fonts/space-grotesk-latin.woff2", weight: "300 700", variable: "--font-heading-family", display: "swap" });
-const unbounded = localFont({ src: "../public/fonts/unbounded-latin.woff2", weight: "500 800", variable: "--font-display-family", display: "swap" });
-const instrumentSans = localFont({ src: "../public/fonts/instrument-sans-latin.woff2", weight: "400 700", variable: "--font-text-family", display: "swap" });
-// Accent face, used only for taglines (see --accent in site.css).
-const bricolage = localFont({ src: "../public/fonts/bricolage-grotesque-latin.woff2", weight: "600 700", variable: "--font-accent-family", display: "swap" });
+const dmSans = localFont({ src: "../public/fonts/dm-sans-latin.woff2", weight: "100 1000", variable: "--font-text-family", display: "swap" });
 
 export const metadata: Metadata = {
   title: "NEXGEN AI 2K27 — National Level Technical Symposium",
@@ -29,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(geist.variable, outfit.variable, spaceGrotesk.variable, unbounded.variable, instrumentSans.variable, bricolage.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn(bricolage.variable, spaceGrotesk.variable, dmSans.variable)}>
       <head>
         {/* Play the intro on the first home visit and hard refreshes, but not when browser history returns. */}
         <script

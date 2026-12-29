@@ -719,10 +719,10 @@ export const adminLogin = mutation({
   handler: async (ctx, args) => {
     const admin = await ctx.db
       .query("admins")
-      .withIndex("by_email", (q) => q.eq("email", args.email.trim()))
+      .withIndex("by_email", (q) => q.eq("email", args.email.trim().toLowerCase()))
       .first();
     // The registration desk account cannot open the admin page.
-    if (!admin || admin.email === REGISTRATION_DESK_EMAIL || admin.password_hash !== args.password_hash) return null;
+    if (!admin || admin.email.toLowerCase() === REGISTRATION_DESK_EMAIL || admin.password_hash !== args.password_hash) return null;
     return await startStaffSession(ctx, admin, "admin");
   },
 });

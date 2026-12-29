@@ -15,8 +15,10 @@
   --glass-border: rgba(255, 255, 255, 0.9);
   --glow-primary: rgba(79, 70, 229, 0.2);
   --glow-secondary: rgba(2, 132, 199, 0.2);
-  --font-heading: var(--font-heading-family), sans-serif;
-  --font-body: var(--font-body-family), sans-serif;
+  --font-display: var(--font-display-family), sans-serif;
+  --font-secondary: var(--font-heading-family), sans-serif;
+  --font-heading: var(--font-display-family), sans-serif;
+  --font-body: var(--font-text-family), sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -60,11 +62,18 @@
 
 body {
   font-family: var(--font-body);
+  font-optical-sizing: auto;
+  line-height: 1.65;
   background-color: var(--bg-color);
   color: var(--text-color);
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::-webkit-scrollbar { width: 10px; }
@@ -74,7 +83,10 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 /* Glassmorphism */
@@ -97,8 +109,8 @@ h1, h2, h3, h4, h5, h6 {
 .btn-primary {
   background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
   color: white;
-  font-family: var(--font-heading);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 700;
   padding: 14px 36px;
   border-radius: 50px;
   border: none;
@@ -126,8 +138,8 @@ h1, h2, h3, h4, h5, h6 {
 .btn-secondary {
   background: rgba(255, 255, 255, 0.8);
   color: var(--primary-accent);
-  font-family: var(--font-heading);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 700;
   padding: 12px 32px;
   border-radius: 50px;
   border: 2px solid var(--primary-accent);
@@ -158,9 +170,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 .section-title {
   text-align: center;
-  font-size: 3rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   margin-bottom: 4rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-color);
 }
 
@@ -186,8 +201,9 @@ label {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--text-color);
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
 }
 
 .dark {
@@ -225,7 +241,7 @@ label {
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-family), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text-family), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

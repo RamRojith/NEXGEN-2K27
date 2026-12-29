@@ -1175,8 +1175,9 @@ function AdminThemeStyles() {
       .admin-panel { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; box-shadow:var(--shadow-card); position:relative; overflow:hidden; }
       .admin-panel-content { position:relative; z-index:1; padding:28px; }
       .admin-hero { display:grid; grid-template-columns:1.3fr .95fr; gap:20px; padding:32px 0 26px; }
-      .admin-title { font-family:var(--font-display-family), var(--font-text-family), sans-serif; font-size:clamp(2.1rem,3.4vw,3.4rem); font-weight:700; line-height:1.08; letter-spacing:-.03em; margin:12px 0 16px; color:var(--text-main); }
+      .admin-title { font-family:var(--font-display-family), var(--font-text-family), sans-serif; font-size:clamp(2.1rem,3.4vw,3.4rem); font-weight:800; line-height:1.04; letter-spacing:-.035em; margin:12px 0 16px; color:var(--text-main); text-wrap:balance; }
       .admin-lead { color:var(--text-dim); font-size:15px; line-height:1.7; }
+      .admin-metric { font-family:var(--font-heading-family), var(--font-text-family), sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
       .admin-meta-grid,.admin-stat-grid { display:grid; gap:16px; }
       .admin-meta-grid { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:24px; }
       .admin-mini-card,.admin-stat-card { border-radius:16px; background:var(--surface); border:1px solid var(--border-soft); }
@@ -1616,7 +1617,7 @@ function MetricCard({ label, value, subcopy, detail }: { label: string; value: s
   return (
     <div className="admin-stat-card">
       <div className="admin-kicker admin-mono">{label}</div>
-      <div style={{ fontSize: 38, fontWeight: 900, marginTop: 16, letterSpacing: '-0.05em' }}>{value}</div>
+      <div className="admin-metric" style={{ fontSize: 38, fontWeight: 700, marginTop: 16, letterSpacing: '-0.05em' }}>{value}</div>
       {detail && <div className="admin-mono" style={{ marginTop: 8, color: 'var(--cyan-accent)', fontSize: 12, fontWeight: 700 }}>{detail}</div>}
       <p style={{ color: 'var(--text-dim)', marginTop: 10, fontSize: 13, lineHeight: 1.6 }}>{subcopy}</p>
     </div>
@@ -1831,14 +1832,19 @@ function LoginPage({ onLogin }: { onLogin: (session: AdminSession) => void }) {
     setLoading(true);
     try {
       const password_hash = await sha256(password);
-      const admin = await convex.mutation(api.registrations.adminLogin, { email, password_hash });
+      const admin = await convex.mutation(api.registrations.adminLogin, { email: email.trim().toLowerCase(), password_hash });
       if (!admin) {
         setError('Invalid email or password.');
         return;
       }
       onLogin({ token: admin.token, email: admin.email });
-    } catch {
-      setError('Login failed. Please try again.');
+    } catch (loginError) {
+      const message = loginError instanceof Error ? loginError.message : '';
+      setError(
+        /network|fetch|websocket|connection|deployment|unavailable/i.test(message)
+          ? 'Cannot reach the local Convex backend. Start the Convex dev server and try again.'
+          : 'Admin login could not be completed. Check the Convex backend and try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -2008,11 +2014,11 @@ function EventWiseRegistrations({ token }: { token: string }) {
                     <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{event.name}</div>
                     <div style={{ display: 'flex', gap: 18, marginTop: 12 }}>
                       <div>
-                        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: '-0.04em' }}>{event.teamCount}</div>
-                        <div className="admin-mono" style={{ color: 'var(--cyan-accent)', fontSize: 11, fontWeight: 700 }}>TEAMS</div>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: '-0.04em' }}>{event.studentCount}</div>
+          <div className="admin-metric" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.04em' }}>{event.teamCount}</div>
+          <div className="admin-mono" style={{ color: 'var(--cyan-accent)', fontSize: 11, fontWeight: 700 }}>TEAMS</div>
+        </div>
+        <div>
+          <div className="admin-metric" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.04em' }}>{event.studentCount}</div>
                         <div className="admin-mono" style={{ color: 'var(--cyan-accent)', fontSize: 11, fontWeight: 700 }}>STUDENTS</div>
                       </div>
                     </div>
